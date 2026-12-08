@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DraftRetryScheduled",
+  "x-producer": "orchestrator",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "delay_s",
+    "next_attempt",
+    "not_before"
+  ],
+  "properties": {
+    "next_attempt": {
+      "type": "integer"
+    },
+    "delay_s": {
+      "type": "number"
+    },
+    "not_before": {
+      "type": "number"
+    },
+    "last_error": {
+      "type": "string"
+    }
+  }
+}

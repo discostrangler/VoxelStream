@@ -1,0 +1,19 @@
+subject 1 test: 3000 scans x 15724 voxels (23s)
+subject 2 test: 3000 scans x 14278 voxels (17s)
+subject 3 test: 2371 scans x 15226 voxels (14s)
+subject 4 test: 2188 scans x 13153 voxels (15s)
+subject 5 test: 3000 scans x 13039 voxels (18s)
+subject 6 test: 2371 scans x 17907 voxels (15s)
+subject 7 test: 3000 scans x 12682 voxels (16s)
+subject 8 test: 2188 scans x 14386 voxels (13s)
+  items coco-caption: 21118 (492s)
+  items coco-caption-previous: 18891 (52s)
+  items coco-qa: 21986 (39s)
+  items a-okvqa: 2356 (38s)
+manifest 21118 scans, items 64351, references 64351
+task
+a-okvqa                   2356
+coco-caption             21118
+coco-caption-previous    18891
+coco-qa                  21986
+exit=0

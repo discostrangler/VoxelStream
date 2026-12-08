@@ -1,0 +1,10 @@
+ok test_duplicate_draft_is_counted_not_applied
+ok test_envelope_check
+ok test_happy_path
+ok test_illegal_transitions_go_to_dlq
+ok test_retries_exhausted_and_permanent
+ok test_retry_then_success
+ok test_validator_reemit_is_benign_and_requests_one_job
+7 tests passed
+== worker_kill  (<repo>/runs/events_worker_kill_20261204_201419)
+[2026-12-04T20:17:18.541] error: *** JOB 25706426 ON cs602 CANCELLED AT 2026-12-04T20:17:18 DUE to SIGNAL Terminated ***

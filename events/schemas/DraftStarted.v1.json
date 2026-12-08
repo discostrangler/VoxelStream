@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DraftStarted",
+  "x-producer": "worker",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "gpu",
+    "worker"
+  ],
+  "properties": {
+    "worker": {
+      "type": "string"
+    },
+    "gpu": {
+      "type": "string"
+    },
+    "batch_size": {
+      "type": "integer"
+    }
+  }
+}

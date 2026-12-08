@@ -1,0 +1,58 @@
+{
+  "run_ids": [
+    "steady",
+    "burst"
+  ],
+  "sent_unique": 210,
+  "sent_by_kind": {
+    "ok": 200,
+    "missing_scan": 6,
+    "bad_format": 4
+  },
+  "outcomes": {
+    "dead:bad_format": 4,
+    "report": 200,
+    "dead:scan_not_found": 6
+  },
+  "by_kind_and_outcome": [
+    {
+      "kind": "bad_format",
+      "outcome": "dead:bad_format",
+      "count": 4
+    },
+    {
+      "kind": "missing_scan",
+      "outcome": "dead:scan_not_found",
+      "count": 6
+    },
+    {
+      "kind": "ok",
+      "outcome": "report",
+      "count": 200
+    }
+  ],
+  "report_rows": 200,
+  "duplicate_report_rows": 0,
+  "requests_delivered_more_than_once": 0,
+  "latency_s": {
+    "p50": 4.865,
+    "p95": 8.742,
+    "max": 9.729
+  },
+  "gpu_seconds_per_report": {
+    "p50": 0.233,
+    "p95": 0.384,
+    "max": 1.523
+  },
+  "upload_to_validated_s": {
+    "p50": 1.325,
+    "p95": 4.58,
+    "max": 5.913
+  },
+  "by_worker": {
+    "gpu-b": 99,
+    "gpu-a": 101
+  },
+  "result_messages_including_duplicates": 200,
+  "PASS": true
+}

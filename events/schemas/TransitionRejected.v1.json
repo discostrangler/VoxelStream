@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TransitionRejected",
+  "x-producer": "orchestrator",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "from_state",
+    "reason",
+    "rejected_event_id",
+    "rejected_type"
+  ],
+  "properties": {
+    "rejected_event_id": {
+      "type": "string"
+    },
+    "rejected_type": {
+      "type": "string"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    }
+  }
+}

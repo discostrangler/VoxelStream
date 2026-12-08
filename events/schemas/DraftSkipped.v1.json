@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DraftSkipped",
+  "x-producer": "worker",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "reason",
+    "worker"
+  ],
+  "properties": {
+    "worker": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "seen_state": {
+      "type": "string"
+    }
+  }
+}

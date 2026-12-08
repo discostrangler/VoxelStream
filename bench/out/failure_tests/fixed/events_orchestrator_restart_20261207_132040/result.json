@@ -1,0 +1,53 @@
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 4,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 8,
+  "transition_rejected": {},
+  "dlq_rows": 17,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 36.876,
+      "p95": 57.993,
+      "max": 61.876
+    },
+    "upload_to_validated": {
+      "p50": 1.928,
+      "p95": 5.677,
+      "max": 6.875
+    },
+    "validated_to_started": {
+      "p50": 22.965,
+      "p95": 43.367,
+      "max": 48.605
+    },
+    "started_to_generated": {
+      "p50": 0.2,
+      "p95": 0.201,
+      "max": 30.58
+    },
+    "generated_to_stored": {
+      "p50": 10.761,
+      "p95": 15.67,
+      "max": 16.782
+    }
+  },
+  "PASS": true,
+  "orchestrator_down_s": 21.1
+}

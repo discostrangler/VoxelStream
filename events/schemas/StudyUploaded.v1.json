@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StudyUploaded",
+  "x-producer": "validator",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "chat_idx",
+    "model_version",
+    "run_id",
+    "sample",
+    "split",
+    "subject",
+    "task"
+  ],
+  "properties": {
+    "subject": {
+      "type": "integer"
+    },
+    "split": {
+      "type": "string"
+    },
+    "sample": {
+      "type": "string"
+    },
+    "task": {
+      "type": "string"
+    },
+    "chat_idx": {
+      "type": "integer"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "sent_unique": 300,
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "by_kind_and_outcome": [
+    {
+      "kind": "bad_format",
+      "outcome": "dead:bad_format",
+      "count": 9
+    },
+    {
+      "kind": "missing_scan",
+      "outcome": "dead:scan_not_found",
+      "count": 8
+    },
+    {
+      "kind": "ok",
+      "outcome": "report",
+      "count": 283
+    }
+  ],
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "draft_generated_events": 283,
+  "wasted_gpu_generations": 0,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 0,
+  "transition_rejected": {
+    "unknown_study": 3,
+    "validated_before_upload": 1
+  },
+  "dlq_rows": 23,
+  "events_total": 1749,
+  "events_by_type": {
+    "StudyUploaded": 291,
+    "DraftStored": 285,
+    "DraftGenerated": 285,
+    "StudyValidated": 284,
+    "DraftStarted": 283,
+    "DraftRequested": 283,
+    "StudyRejected": 17,
+    "StudyDeadLettered": 17,
+    "TransitionRejected": 4
+  },
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 22.0,
+      "p95": 29.203,
+      "max": 30.833
+    },
+    "upload_to_validated": {
+      "p50": 2.805,
+      "p95": 7.152,
+      "max": 8.987
+    },
+    "validated_to_started": {
+      "p50": 7.084,
+      "p95": 10.982,
+      "max": 13.47
+    },
+    "started_to_generated": {
+      "p50": 0.2,
+      "p95": 0.201,
+      "max": 0.201
+    },
+    "generated_to_stored": {
+      "p50": 10.701,
+      "p95": 16.32,
+      "max": 22.356
+    }
+  },
+  "PASS": true
+}

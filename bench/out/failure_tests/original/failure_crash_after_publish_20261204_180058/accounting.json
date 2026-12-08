@@ -1,0 +1,43 @@
+{
+  "run_ids": [
+    "d5123abc"
+  ],
+  "sent_unique": 300,
+  "sent_by_kind": {
+    "ok": 300
+  },
+  "outcomes": {
+    "report": 300
+  },
+  "by_kind_and_outcome": [
+    {
+      "kind": "ok",
+      "outcome": "report",
+      "count": 300
+    }
+  ],
+  "report_rows": 300,
+  "duplicate_report_rows": 0,
+  "requests_delivered_more_than_once": 1,
+  "latency_s": {
+    "p50": 14.87,
+    "p95": 20.721,
+    "max": 25.824
+  },
+  "gpu_seconds_per_report": {
+    "p50": 0.2,
+    "p95": 0.201,
+    "max": 0.204
+  },
+  "upload_to_validated_s": {
+    "p50": 2.165,
+    "p95": 4.539,
+    "max": 5.039
+  },
+  "by_worker": {
+    "gen1": 30,
+    "gen0": 270
+  },
+  "result_messages_including_duplicates": 301,
+  "PASS": true
+}

@@ -1,0 +1,23 @@
+{
+  "sent_by_kind": {
+    "ok": 300
+  },
+  "outcomes": {
+    "dead:scan_file_missing": 64,
+    "report": 236
+  },
+  "report_rows": 236,
+  "duplicate_report_rows": 0,
+  "requests_delivered_more_than_once": 0,
+  "result_messages_including_duplicates": 236,
+  "latency_s": {
+    "p50": 5.533,
+    "p95": 10.41,
+    "max": 13.11
+  },
+  "PASS": true,
+  "scan_removed_for_s": 15.0,
+  "dead_scan_file_missing": 64,
+  "all_of_them_subject_1": true,
+  "file_restored": true
+}

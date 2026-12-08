@@ -1,0 +1,338 @@
+== worker_kill  (<repo>/runs/events_worker_kill_20261207_131029)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 0,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 0,
+  "transition_rejected": {},
+  "dlq_rows": 17,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 29.861,
+      "p95": 40.206,
+      "max": 45.723
+    },
+    "upload_to_validated": {
+      "p50": 2.377,
+      "p95": 6.806,
+      "max": 8.988
+    },
+    "validated_to_started": {
+      "p50": 14.639,
+      "p95": 19.952,
+      "max": 21.698
+    },
+    "started_to_generated": {
+      "p50": 0.2,
+      "p95": 0.201,
+      "max": 0.201
+    },
+    "generated_to_stored": {
+      "p50": 12.419,
+      "p95": 23.96,
+      "max": 27.024
+    }
+  },
+  "PASS": true,
+  "killed_at_s": 20
+}
+== crash_after_publish  (<repo>/runs/events_crash_after_publish_20261207_131306)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 0,
+  "draft_skipped_events": 1,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 0,
+  "transition_rejected": {},
+  "dlq_rows": 17,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 29.455,
+      "p95": 37.384,
+      "max": 43.48
+    },
+    "upload_to_validated": {
+      "p50": 2.688,
+      "p95": 6.842,
+      "max": 7.894
+    },
+    "validated_to_started": {
+      "p50": 13.279,
+      "p95": 18.793,
+      "max": 20.648
+    },
+    "started_to_generated": {
+      "p50": 0.2,
+      "p95": 0.201,
+      "max": 0.201
+    },
+    "generated_to_stored": {
+      "p50": 12.972,
+      "p95": 22.772,
+      "max": 27.84
+    }
+  },
+  "PASS": true,
+  "crash_logged": true
+}
+== scan_removed  (<repo>/runs/events_scan_removed_20261207_131544)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 0,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 56,
+  "retries_scheduled": 56,
+  "completed_after_retry": 41,
+  "benign_repeats": 0,
+  "transition_rejected": {},
+  "dlq_rows": 17,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 22.662,
+      "p95": 55.382,
+      "max": 68.068
+    },
+    "upload_to_validated": {
+      "p50": 2.351,
+      "p95": 6.094,
+      "max": 7.77
+    },
+    "validated_to_started": {
+      "p50": 5.763,
+      "p95": 43.846,
+      "max": 50.246
+    },
+    "started_to_generated": {
+      "p50": 0.2,
+      "p95": 0.201,
+      "max": 0.201
+    },
+    "generated_to_stored": {
+      "p50": 12.621,
+      "p95": 27.769,
+      "max": 31.33
+    }
+  },
+  "PASS": true,
+  "scan_removed_for_s": 15.0,
+  "file_restored": true
+}
+== validator_restart  (<repo>/runs/events_validator_restart_20261207_131813)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 0,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 24,
+  "transition_rejected": {},
+  "dlq_rows": 17,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 34.057,
+      "p95": 54.407,
+      "max": 58.457
+    },
+    "upload_to_validated": {
+      "p50": 6.29,
+      "p95": 27.597,
+      "max": 29.947
+    },
+    "validated_to_started": {
+      "p50": 13.211,
+      "p95": 21.134,
+      "max": 22.594
+    },
+    "started_to_generated": {
+      "p50": 0.2,
+      "p95": 0.201,
+      "max": 0.201
+    },
+    "generated_to_stored": {
+      "p50": 10.325,
+      "p95": 16.516,
+      "max": 18.878
+    }
+  },
+  "PASS": true,
+  "validator_down_s": 22.1
+}
+== orchestrator_restart  (<repo>/runs/events_orchestrator_restart_20261207_132040)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 4,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 8,
+  "transition_rejected": {},
+  "dlq_rows": 17,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 36.876,
+      "p95": 57.993,
+      "max": 61.876
+    },
+    "upload_to_validated": {
+      "p50": 1.928,
+      "p95": 5.677,
+      "max": 6.875
+    },
+    "validated_to_started": {
+      "p50": 22.965,
+      "p95": 43.367,
+      "max": 48.605
+    },
+    "started_to_generated": {
+      "p50": 0.2,
+      "p95": 0.201,
+      "max": 30.58
+    },
+    "generated_to_stored": {
+      "p50": 10.761,
+      "p95": 15.67,
+      "max": 16.782
+    }
+  },
+  "PASS": true,
+  "orchestrator_down_s": 21.1
+}
+== illegal_events  (<repo>/runs/events_illegal_events_20261207_132320)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 0,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 0,
+  "transition_rejected": {
+    "unknown_study": 3,
+    "validated_before_upload": 1
+  },
+  "dlq_rows": 23,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 22.0,
+      "p95": 29.203,
+      "max": 30.833
+    },
+    "upload_to_validated": {
+      "p50": 2.805,
+      "p95": 7.152,
+      "max": 8.987
+    },
+    "validated_to_started": {
+      "p50": 7.084,
+      "p95": 10.982,
+      "max": 13.47
+    },
+    "started_to_generated": {
+      "p50": 0.2,
+      "p95": 0.201,
+      "max": 0.201
+    },
+    "generated_to_stored": {
+      "p50": 10.701,
+      "p95": 16.32,
+      "max": 22.356
+    }
+  },
+  "PASS": true,
+  "forged": {
+    "unknown_study": "forged-unknown_study-03cc4e",
+    "validated_no_upload": "forged-validated_no_upload-00dfdd",
+    "bad_payload": "forged-bad_payload-c5f953",
+    "unparseable": "forged-unparseable-9b19d0"
+  },
+  "forged_events_refused": true
+}
+SUMMARY {"worker_kill": true, "crash_after_publish": true, "scan_removed": true, "validator_restart": true, "orchestrator_restart": true, "illegal_events": true}
+capacity_b32_l4 {"batch": 32, "lanes": 4, "PASS": true, "outcomes": {"report": 3000}, "duplicate_report_rows": 0, "wasted_gpu_generations": 0, "draft_skipped_events": 0, "studies_split_across_partitions": 0, "broken_causation_links": 0, "latency_s": {"upload_to_stored": {"p50": 14.187, "p95": 14.201, "max": 27.647}, "upload_to_validated": {"p50": 1.587, "p95": 1.6, "max": 1.601}, "validated_to_started": {"p50": 6.684, "p95": 7.985, "max": 8.513}, "started_to_generated": {"p50": 0.065, "p95": 0.065, "max": 0.066}, "generated_to_stored": {"p50": 5.958, "p95": 7.556, "max": 17.931}}, "throughput": {"generated": 3000, "stored": 3000, "gpu_drafts_per_s": 779.4869248498003, "e2e_reports_per_s": 108.50844905399555, "drain_s": 27.647616624832153}}
+best_config {"batch": 32, "lanes": 4, "e2e_reports_per_s": 108.50844905399555}
+DONE

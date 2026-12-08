@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DraftStored",
+  "x-producer": "lake-writer",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "delta_version",
+    "table"
+  ],
+  "properties": {
+    "table": {
+      "type": "string"
+    },
+    "delta_version": {
+      "type": "integer"
+    }
+  }
+}

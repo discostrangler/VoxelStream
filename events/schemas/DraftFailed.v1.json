@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DraftFailed",
+  "x-producer": "worker",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "error_class",
+    "retryable",
+    "worker"
+  ],
+  "properties": {
+    "worker": {
+      "type": "string"
+    },
+    "error_class": {
+      "type": "string"
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": "string"
+    }
+  }
+}

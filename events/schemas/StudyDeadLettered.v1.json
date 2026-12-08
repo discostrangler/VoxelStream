@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StudyDeadLettered",
+  "x-producer": "orchestrator",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "reason",
+    "stage"
+  ],
+  "properties": {
+    "stage": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "detail": {
+      "type": "string"
+    }
+  }
+}

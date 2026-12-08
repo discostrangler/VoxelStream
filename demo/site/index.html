@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroStream live demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE  work demo for a class presentation: calm, exact, a little theatrical
+   IDEA   a spatial-computing room: the pipeline's stations as mirror-glass windows on a curved wall
+   PICTURE the wall itself, with one lit route and requests travelling it as points of light
+   COLOUR deep scanner-room teal environment (sea-glass by day), coral activation light, cyan for flow
+   TYPE   Inter Tight for titles and figures, Inter for text
+   LAYOUT laptop: ornament bar, 4-column curved wall, ops band; 720px: two flat columns; phone: one column in flow order */
+:root{color-scheme:light dark;
+  --env:light-dark(#d4ebe6,#05282a);--env2:light-dark(#eef7f4,#0a3a3b);
+  --ink:light-dark(#0b2422,#ecf7f5);--ink2:light-dark(#3d5a57,#a9c7c3);
+  --glass-hi:light-dark(rgba(255,255,255,.62),rgba(255,255,255,.13));--glass-lo:light-dark(rgba(255,255,255,.34),rgba(255,255,255,.04));
+  --glass-edge:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.22));--glass-rim:light-dark(rgba(255,255,255,1),rgba(255,255,255,.35));
+  --sheen:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.16));--shadow:light-dark(rgba(8,60,55,.30),rgba(0,0,0,.55));
+  --well:light-dark(rgba(11,36,34,.06),rgba(0,0,0,.22));--line:light-dark(rgba(11,36,34,.12),rgba(255,255,255,.12));
+  --coral:light-dark(#e8492b,#ff6b4a);--cyan:light-dark(#0a86b5,#4fd1ff);
+  --good:light-dark(#007a14,#53c556);--bad:light-dark(#c42f30,#ff7b7b);
+  --heat-mid:light-dark(#e9eeed,#3a4645);
+  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);
+  --cell:light-dark(rgba(11,36,34,.20),rgba(255,255,255,.26));--tipbg:light-dark(rgba(246,252,250,.96),rgba(8,40,42,.96));
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--env);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.env{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(1200px 700px at 50% -10%,var(--env2),transparent 70%),var(--env)}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
+.orb.a{width:38vw;height:38vw;left:-8vw;top:18vh;background:var(--coral);opacity:.32}
+.orb.b{width:34vw;height:34vw;right:-6vw;top:4vh;background:var(--cyan);opacity:.30}
+.orb.c{width:44vw;height:22vw;left:28vw;bottom:-10vw;background:var(--cyan);opacity:.18}
+.floor{position:absolute;left:-20%;right:-20%;bottom:0;height:38vh;transform:perspective(600px) rotateX(62deg);transform-origin:bottom;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;
+  -webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}
+main{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding:16px max(16px,3vw) 56px}
+.topnav{display:flex;align-items:center;gap:6px;padding:6px;margin:0 0 22px;border-radius:999px;overflow-x:auto;scrollbar-width:none;
+  background:linear-gradient(140deg,var(--glass-hi),var(--glass-lo));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-rim),0 18px 40px -22px var(--shadow)}
+.topnav .brand{font:700 16px "Inter Tight",sans-serif;padding:0 14px 0 12px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.topnav .brand i{width:12px;height:12px;border-radius:50%;background:var(--coral);box-shadow:0 0 12px var(--coral)}
+.topnav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;color:var(--ink);text-decoration:none;font:500 14px Inter,sans-serif;white-space:nowrap}
+.topnav a:hover{background:var(--well)}
+.topnav a[aria-current=page]{background:var(--ink);color:var(--env)}
+.topnav a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media (min-width:900px){.topnav{position:sticky;top:10px;z-index:20}}
+[hidden]{display:none!important}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:end;margin-bottom:18px}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{margin:8px 0 0;color:var(--ink2);max-width:62ch}
+.lede b{color:var(--ink);font-weight:600}
+.ornament{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;border-radius:999px;background:linear-gradient(140deg,var(--glass-hi),var(--glass-lo));
+  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-rim),0 18px 40px -22px var(--shadow)}
+.ornament button,.ornament select{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--well);border:0;border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+.ornament button:hover,.ornament select:hover{background:color-mix(in srgb,var(--well) 60%,var(--cyan) 18%)}
+.ornament button:focus-visible,.ornament select:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.ornament #play{background:var(--coral);color:#fff;min-width:96px}
+.ornament #arch[aria-pressed=true]{background:var(--cyan);color:#fff}
+.scrub{display:flex;align-items:center;gap:10px;padding:0 8px;flex:1 1 220px}
+.scrub input{flex:1;accent-color:var(--coral);min-height:44px}
+.clock{font:600 14px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink2)}
+.wall{position:relative}
+.stage{display:grid;gap:22px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"up kq kq sp" "inbox lake gpu dl" "ops ops ops ops";perspective:2200px;perspective-origin:50% 30%}
+.slot{position:relative;min-height:300px;border-radius:28px;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.slot[data-area=up]{grid-area:up;transform:rotateY(11deg) translateZ(-24px);transform-origin:right center}
+.slot[data-area=kq]{grid-area:kq;transform:translateZ(18px)}
+.slot[data-area=sp]{grid-area:sp;transform:rotateY(-11deg) translateZ(-24px);transform-origin:left center}
+.slot[data-area=inbox]{grid-area:inbox;transform:rotateY(11deg) translateZ(-24px);transform-origin:right center}
+.slot[data-area=lake]{grid-area:lake;transform:rotateY(4deg)}
+.slot[data-area=gpu]{grid-area:gpu;transform:rotateY(-4deg)}
+.slot[data-area=dl]{grid-area:dl;transform:rotateY(-11deg) translateZ(-24px);transform-origin:left center}
+.slot[data-area=ops]{grid-area:ops;min-height:220px;transform:rotateX(9deg);transform-origin:top center}
+.slot>.fail{height:100%;display:grid;place-items:center;text-align:center;padding:24px;border-radius:28px;border:1px dashed var(--bad);color:var(--ink2)}
+.badge{position:absolute;z-index:3;top:-12px;right:18px;font:600 12px Inter,sans-serif;background:var(--cyan);color:#fff;border-radius:999px;padding:3px 10px;display:none;white-space:nowrap}
+.arch .badge{display:block}
+.arch .slot{outline:2px dashed var(--cyan);outline-offset:6px}
+svg.route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+svg.route .link{fill:none;stroke:var(--cyan);stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round;opacity:.75}
+svg.route .tok{fill:var(--coral);filter:drop-shadow(0 0 6px var(--coral))}
+svg.route .tok.dead{fill:var(--bad)}
+section.how{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:start}
+.how h2{font:600 26px/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+.how p{margin:0 0 12px;color:var(--ink2);max-width:60ch}
+.tbl{overflow-x:auto;border-radius:20px;background:linear-gradient(140deg,var(--glass-hi),var(--glass-lo));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--glass-edge)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2);font-weight:600}
+td code{font-size:13px;overflow-wrap:anywhere}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--ink2);margin-top:12px}
+.loading{padding:40px 0;color:var(--ink2)}
+@media (max-width:1099px){
+  .stage{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"up kq" "sp gpu" "lake inbox" "dl dl" "ops ops";perspective:none}
+  .slot,.slot[data-area]{transform:none}
+  svg.route{display:none}
+  section.how{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  header{grid-template-columns:minmax(0,1fr)}
+  .stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"up" "kq" "sp" "gpu" "lake" "inbox" "dl" "ops"}
+  .ornament{border-radius:24px}
+}
+@media (min-width:1100px){.wall{-webkit-box-reflect:below 18px linear-gradient(transparent 82%,rgba(255,255,255,.10))}}
+@media (prefers-reduced-motion:reduce){.slot{transition:none}}
+</style>
+</head>
+<body>
+<div class="env" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="floor"></div></div>
+<main>
+  <nav class="topnav" id="topnav" aria-label="Pages"><span class="brand"><i aria-hidden="true"></i>NeuroStream</span><a href="#live" data-route="live">Live run</a></nav>
+  <div id="view-live">
+  <header>
+    <div>
+      <h1>NeuroStream, request by request</h1>
+      <p class="lede" id="lede">Loading the recorded run…</p>
+    </div>
+    <div class="ornament" role="toolbar" aria-label="Playback">
+      <button id="play" type="button">Play</button>
+      <button id="restart" type="button">Restart</button>
+      <label class="clock" for="speed">Speed</label>
+      <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="5" selected>5×</option><option value="10">10×</option></select>
+      <div class="scrub"><input id="scrub" type="range" min="0" max="100" step="0.1" value="0" aria-label="Time in the recorded run"><span class="clock" id="clock">0.0 s</span></div>
+      <button id="arch" type="button" aria-pressed="false">Show modules</button>
+    </div>
+  </header>
+
+  <div class="wall" id="wall">
+    <div class="stage" id="stage"></div>
+    <svg class="route" id="route" aria-hidden="true"></svg>
+  </div>
+
+  <section class="how">
+    <div>
+      <h2>Eight independent front ends, one event contract</h2>
+      <p>Each window is its own microfrontend: a web component with a sealed style scope, loaded at runtime from <code>mf/manifest.json</code>. They never import each other. The shell publishes pipeline events on one bus and each module draws its own view of them, so a module can be rebuilt, versioned or fail without touching the rest.</p>
+      <p>The pages in the top bar (Kafka cluster, Spark streaming, Delta Lake, Reports, Reliability) are microfrontends too, listed in <code>pages/manifest.json</code> and loaded only when first opened.</p>
+      <p>The playback is a real run recorded on the cluster: real NSD scans and answer keys, real Kafka, Spark and Delta Lake timestamps. The drafts are MindLLM's, generated on one H100 GPU during the recording. A scan you upload by hand follows the measured median time of each stage; it does not contact the cluster.</p>
+      <p class="note" id="runnote"></p>
+    </div>
+    <div class="tbl"><table id="mods"><thead><tr><th>Module</th><th>Window</th><th>Listens to</th><th class="num">Load</th></tr></thead><tbody><tr><td colspan="4" class="loading">Loading modules…</td></tr></tbody></table></div>
+  </section>
+  </div>
+  <div id="view-page" hidden></div>
+</main>
+<script type="module">
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+async function getJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  return r.json();
+}
+
+/* ---------- shared contract: window.NS ---------- */
+const bus = new EventTarget();
+const NS = window.NS = { bus, data: null, scans: null, emit: (type, detail) => bus.dispatchEvent(new CustomEvent(type, {detail})) };
+
+/* ---------- playback engine over the recorded timeline ---------- */
+let events = [], T_END = 1, t = 0, cursor = 0, playing = false, last = 0;
+function buildEvents(tl) {
+  const ev = [];
+  for (const e of tl) {
+    ev.push({t: e.t_upload, type: "upload", e});
+    if (e.outcome === "dead") ev.push({t: e.t_dead ?? e.t_valid ?? e.t_upload, type: "dead", e});
+    if (e.outcome === "report") {
+      ev.push({t: e.t_valid, type: "validated", e});
+      ev.push({t: e.t_gen_start, type: "gen_start", e});
+      ev.push({t: e.t_gen_end, type: "gen_end", e});
+    }
+  }
+  return ev.sort((a, b) => a.t - b.t);
+}
+function fire(ev, instant) { NS.emit("ev", {...ev, instant, speed: +$("speed").value}); onRoute(ev, instant); }
+function seek(to) {
+  NS.emit("reset", {});
+  clearTokens();
+  t = Math.max(0, Math.min(T_END, to)); cursor = 0;
+  while (cursor < events.length && events[cursor].t <= t) fire(events[cursor++], true);
+  NS.emit("tick", {t, instant: true});
+  paint();
+}
+function frame(now) {
+  if (!playing) return;
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  t = Math.min(T_END, t + dt * +$("speed").value);
+  while (cursor < events.length && events[cursor].t <= t) fire(events[cursor++], false);
+  NS.emit("tick", {t});
+  paint();
+  if (t >= T_END) { setPlaying(false); return; }
+  requestAnimationFrame(frame);
+}
+function setPlaying(p) {
+  if (p && t >= T_END) seek(0);
+  playing = p; $("play").textContent = p ? "Pause" : t >= T_END ? "Replay" : "Play";
+  if (p) { last = performance.now(); requestAnimationFrame(frame); }
+}
+function paint() { $("scrub").value = (t / T_END * 100).toFixed(1); $("clock").textContent = `${t.toFixed(1)} s of ${T_END.toFixed(0)} s`; }
+
+/* ---------- hand upload: measured stage medians, no cluster contact ---------- */
+let simN = 0;
+bus.addEventListener("cmd", (ev) => {
+  const {type, pick, fault} = ev.detail;
+  if (type !== "upload") return;
+  const m = NS.data.meta.stage_medians_s, id = `you-${++simN}`;
+  const e = {id, kind: fault || "ok", phase: "you", subject: pick.subject, sample: fault === "missing_scan" ? "sample999999999" : pick.sample,
+             task: pick.task, question: pick.question, answers: pick.answers, coco_id: pick.coco_id, sim: true, worker: "gpu-a", partition: simN % 4, attempt: 0};
+  if (fault === "bad_format") { e.subject = null; e.sample = null; }
+  const plan = [[0, "upload"]];
+  if (fault) { e.outcome = "dead"; e.stage = "validate"; e.reason = fault === "bad_format" ? "bad_format" : "scan_not_found"; plan.push([m.upload_to_validated, "dead"]); }
+  else { e.outcome = "report"; const a = m.upload_to_validated, b = a + m.validated_to_gpu, c = b + m.generate;
+         e.t_gen_start = b; e.t_gen_end = c; plan.push([a, "validated"], [b, "gen_start"], [c, "gen_end"]); }
+  for (const [dt, type] of plan) setTimeout(() => fire({t: dt, type, e, sim: true}, false), dt * 1000);
+});
+
+/* ---------- the lit route between windows (desktop only) ---------- */
+const LINKS = [["up","kq"],["kq","sp"],["kq","gpu"],["kq","lake"],["lake","inbox"],["sp","dl"],["gpu","dl"],["lake","ops"]];
+const HOPS = {upload: ["up","kq"], validated: ["kq","sp","kq"], gen_start: ["kq","gpu"], gen_end: ["gpu","kq","lake","inbox"]};
+let centers = {}, tokens = [];
+function rectOf(area) {
+  const s = document.querySelector(`.slot[data-area=${area}]`), w = $("wall").getBoundingClientRect(), r = s.getBoundingClientRect();
+  return {x: r.left - w.left, y: r.top - w.top, w: r.width, h: r.height, cx: r.left - w.left + r.width / 2, cy: r.top - w.top + r.height / 2};
+}
+function edgePoint(r, tx, ty) {
+  const dx = tx - r.cx, dy = ty - r.cy, k = Math.min(Math.abs((r.w / 2 - 6) / (dx || 1e-6)), Math.abs((r.h / 2 - 6) / (dy || 1e-6)));
+  return [r.cx + dx * k, r.cy + dy * k];
+}
+function drawRoute() {
+  const svg = $("route");
+  if (getComputedStyle(svg).display === "none" || $("view-live").hidden || document.querySelectorAll(".slot").length < 8) { svg.innerHTML = ""; return; }
+  centers = {}; for (const a of ["up","kq","sp","inbox","lake","gpu","dl","ops"]) centers[a] = rectOf(a);
+  svg.innerHTML = LINKS.map(([a, b]) => {
+    const A = centers[a], B = centers[b], p = edgePoint(A, B.cx, B.cy), q = edgePoint(B, A.cx, A.cy);
+    return `<line class="link" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`;
+  }).join("");
+}
+function onRoute(ev, instant) {
+  if (instant || reduce || !centers.up || tokens.length > 40) return;
+  const hops = ev.type === "dead" ? (ev.e.stage === "generate" ? ["gpu","dl"] : ev.e.kind === "ok" ? ["kq","sp","dl"] : ["kq","sp","dl"]) : HOPS[ev.type];
+  if (!hops) return;
+  const pts = hops.map((a) => [centers[a].cx, centers[a].cy]);
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("r", ev.e.sim ? 9 : 6); c.setAttribute("class", "tok" + (ev.type === "dead" ? " dead" : ""));
+  $("route").appendChild(c);
+  const dur = Math.max(450, 1400 / Math.sqrt(+$("speed").value)) * (pts.length - 1);
+  tokens.push({c, pts, start: performance.now(), dur});
+  if (tokens.length === 1) requestAnimationFrame(animTokens);
+}
+function animTokens(now) {
+  tokens = tokens.filter((k) => {
+    const u = Math.max(0, Math.min(1, (now - k.start) / k.dur)), seg = Math.min(k.pts.length - 2, Math.floor(u * (k.pts.length - 1))), f = u * (k.pts.length - 1) - seg;
+    const [x1, y1] = k.pts[seg], [x2, y2] = k.pts[seg + 1], e = f < .5 ? 2 * f * f : 1 - ((-2 * f + 2) ** 2) / 2;
+    k.c.setAttribute("cx", x1 + (x2 - x1) * e); k.c.setAttribute("cy", y1 + (y2 - y1) * e);
+    if (u >= 1) { k.c.remove(); return false; }
+    return true;
+  });
+  if (tokens.length) requestAnimationFrame(animTokens);
+}
+function clearTokens() { tokens.forEach((k) => k.c.remove()); tokens = []; }
+
+/* ---------- mirror sheen + gentle parallax follow the pointer ---------- */
+if (!reduce && matchMedia("(pointer: fine)").matches) {
+  addEventListener("pointermove", (ev) => {
+    for (const s of document.querySelectorAll(".slot")) {
+      const r = s.getBoundingClientRect();
+      s.style.setProperty("--mx", `${((ev.clientX - r.left) / r.width * 100).toFixed(1)}%`);
+      s.style.setProperty("--my", `${((ev.clientY - r.top) / r.height * 100).toFixed(1)}%`);
+    }
+    if (innerWidth >= 1100) {
+      const x = ev.clientX / innerWidth - .5, y = ev.clientY / innerHeight - .5;
+      $("stage").style.perspectiveOrigin = `${50 + x * 30}% ${30 + y * 20}%`;
+    }
+  }, {passive: true});
+}
+
+let pageRows = "", bootDone = false;
+/* ---------- load data, then each microfrontend from the manifest ---------- */
+async function boot() {
+  const [data, scans, manifest] = await Promise.all([getJSON("data/demo.json"), getJSON("data/scans.json"), getJSON("mf/manifest.json")]);
+  NS.data = data; NS.scans = scans;
+  const a = data.meta.accounting, o = a.outcomes, rp = data.meta.replay;
+  const dead = Object.entries(o).filter(([k]) => k.startsWith("dead:")).reduce((s, [, v]) => s + v, 0);
+  const dup = rp.reduce((s, r) => s + (r.duplicate || 0), 0);
+  $("lede").innerHTML = `A run recorded on the cluster: <b>${a.sent_unique} uploads</b> from 8 subjects, <b>${o.report || 0} drafts</b>, <b>${dead} dead-lettered</b> with a reason, ${dup} re-sent uploads dropped before the GPU, <b>none lost</b>. Press play, or upload a scan yourself.`;
+  $("runnote").textContent = `Recorded ${data.meta.recorded}. Generators: ${data.meta.generator_mode}. ${data.meta.failure_injection}. Catalog: ${data.meta.catalog.scans.toLocaleString()} scans, ${data.meta.catalog.items.toLocaleString()} servable requests.`;
+  events = buildEvents(data.timeline); T_END = Math.ceil(events[events.length - 1].t + 1);
+
+  const stage = $("stage"), rows = [];
+  for (const m of manifest.modules) {
+    const slot = document.createElement("div");
+    slot.className = "slot"; slot.dataset.area = m.area;
+    slot.innerHTML = `<span class="badge">${esc(m.name)} v${esc(m.version)}</span>`;
+    stage.appendChild(slot);
+    const t0 = performance.now();
+    try {
+      await import(`./mf/${m.src}`);
+      slot.appendChild(document.createElement(m.tag));
+      rows.push([m, Math.round(performance.now() - t0), true]);
+    } catch (err) {
+      const f = document.createElement("div"); f.className = "fail";
+      f.textContent = `${m.name} could not load. The other windows keep working.`; slot.appendChild(f);
+      rows.push([m, null, false]);
+    }
+  }
+  $("mods").tBodies[0].innerHTML = rows.map(([m, ms, ok]) =>
+    `<tr><td><code>${esc(m.tag)}</code><br>${esc(m.name)} v${esc(m.version)}</td><td>${esc(m.window)}</td><td>${esc(m.listens.join(", "))}</td><td class="num">${ok ? ms + " ms" : "failed"}</td></tr>`).join("") + pageRows;
+  bootDone = true;
+  const ro = new ResizeObserver(() => drawRoute()); ro.observe(stage);
+  setTimeout(drawRoute, 600);
+  seek(0);
+}
+
+$("play").addEventListener("click", () => setPlaying(!playing));
+$("restart").addEventListener("click", () => { seek(0); setPlaying(true); });
+$("scrub").addEventListener("input", (ev) => { seek(ev.target.value / 100 * T_END); });
+$("arch").addEventListener("click", (ev) => { const on = ev.currentTarget.getAttribute("aria-pressed") !== "true"; ev.currentTarget.setAttribute("aria-pressed", on); $("wall").classList.toggle("arch", on); });
+addEventListener("keydown", (ev) => { if (ev.code === "Space" && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName)) { ev.preventDefault(); setPlaying(!playing); } });
+boot().catch((err) => { $("lede").textContent = `Could not load the demo data (${err.message}).`; });
+
+/* ---------- page router: #live, #kafka, #kafka-<id>, #spark, #lake, #reports, #report-<id>, #reliability ---------- */
+let pages = [], mounted = {}, current = null;
+function pageFor(h) { return pages.find((p) => h === p.route || (p.prefix && h.startsWith(p.prefix))); }
+async function show() {
+  const h = location.hash.slice(1), p = pageFor(h);
+  for (const a of $("topnav").querySelectorAll("a")) a.toggleAttribute("aria-current", a.dataset.route === (p ? p.route : "live"));
+  for (const a of $("topnav").querySelectorAll("a[aria-current]")) a.setAttribute("aria-current", "page");
+  const leaving = current !== (p ? p.route : "live");
+  $("view-live").hidden = !!p; $("view-page").hidden = !p;
+  if (!p) { current = "live"; document.title = "NeuroStream live demo"; setTimeout(drawRoute, 50); if (leaving) scrollTo(0, 0); return; }
+  if (playing) setPlaying(false);
+  current = p.route; document.title = `NeuroStream · ${p.nav}`;
+  for (const el of $("view-page").children) el.hidden = el.dataset.page !== p.route;
+  let el = mounted[p.route];
+  if (!el) {
+    el = document.createElement("div"); el.dataset.page = p.route; $("view-page").appendChild(el); mounted[p.route] = el;
+    try { await import(`./pages/${p.src}`); const c = document.createElement(p.tag); c.dataset.route = h; el.appendChild(c); }
+    catch (err) { el.innerHTML = `<p class="loading">The ${esc(p.nav)} page could not load (${esc(err.message)}). The other pages keep working.</p>`; }
+  } else { const c = el.firstElementChild; if (c && "routeArg" in c) c.routeArg = h; }
+  scrollTo(0, 0);
+}
+getJSON("pages/manifest.json").then((m) => {
+  pages = m.pages;
+  $("topnav").insertAdjacentHTML("beforeend", pages.map((p) => `<a href="#${esc(p.route)}" data-route="${esc(p.route)}">${esc(p.nav)}</a>`).join(""));
+  const rows = pages.map((p) => `<tr><td><code>${esc(p.tag)}</code><br>${esc(p.name)} page v${esc(p.version)}</td><td>${esc(p.nav)}</td><td>route #${esc(p.route)}${p.prefix ? `, #${esc(p.prefix)}…` : ""}</td><td class="num">on first visit</td></tr>`).join("");
+  pageRows = rows;
+  if (bootDone) $("mods").tBodies[0].insertAdjacentHTML("beforeend", rows);
+  show();
+}).catch(() => { $("topnav").insertAdjacentHTML("beforeend", `<span class="clock">Pages unavailable</span>`); });
+addEventListener("hashchange", show);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "sent_by_kind": {
+    "ok": 300
+  },
+  "outcomes": {
+    "report": 300
+  },
+  "report_rows": 300,
+  "duplicate_report_rows": 0,
+  "requests_delivered_more_than_once": 1,
+  "result_messages_including_duplicates": 301,
+  "latency_s": {
+    "p50": 14.87,
+    "p95": 20.721,
+    "max": 25.824
+  },
+  "PASS": true,
+  "crash_logged": true,
+  "uncommitted_at_crash": 1,
+  "report_rows_with_n_deliveries_gt_1": 1
+}

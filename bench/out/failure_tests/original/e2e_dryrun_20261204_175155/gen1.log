@@ -1,0 +1,2 @@
+{"event": "ready", "worker": "cpu1", "gpu": "dry-run", "load_seconds": 0.0}
+{"event": "stopped", "worker": "cpu1", "served": 194}
