@@ -1,0 +1,16 @@
+GPU 0: NVIDIA H200 (UUID: GPU-6eef4c78-99d4-e3f4-b149-5a83b48d540f)
+INFO:datasets:PyTorch version 2.2.2 available.
+Traceback (most recent call last):
+  File "<repo>/MindLLM/../scripts/smoke_test.py", line 150, in <module>
+    main()
+  File "<repo>/MindLLM/../scripts/smoke_test.py", line 105, in main
+    model = MindLLM.load_from_checkpoint(
+  File "<conda>/envs/mindllm/lib/python3.10/site-packages/lightning/pytorch/utilities/model_helpers.py", line 125, in wrapper
+    return self.method(cls, *args, **kwargs)
+  File "<conda>/envs/mindllm/lib/python3.10/site-packages/lightning/pytorch/core/module.py", line 1581, in load_from_checkpoint
+    loaded = _load_from_checkpoint(
+  File "<conda>/envs/mindllm/lib/python3.10/site-packages/lightning/pytorch/core/saving.py", line 91, in _load_from_checkpoint
+    model = _load_state(cls, checkpoint, strict=strict, **kwargs)
+  File "<conda>/envs/mindllm/lib/python3.10/site-packages/lightning/pytorch/core/saving.py", line 165, in _load_state
+    obj = instantiator(cls, _cls_kwargs) if instantiator else cls(**_cls_kwargs)
+TypeError: MindLLM.__init__() missing 1 required positional argument: 'encoder'

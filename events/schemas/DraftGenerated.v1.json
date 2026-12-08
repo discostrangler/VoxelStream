@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DraftGenerated",
+  "x-producer": "worker",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "batch_size",
+    "draft",
+    "gpu",
+    "gpu_seconds",
+    "model_version",
+    "worker"
+  ],
+  "properties": {
+    "worker": {
+      "type": "string"
+    },
+    "gpu": {
+      "type": "string"
+    },
+    "draft": {
+      "type": "string"
+    },
+    "gpu_seconds": {
+      "type": "number"
+    },
+    "batch_size": {
+      "type": "integer"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "started_ts": {
+      "type": "number"
+    },
+    "subject": {
+      "type": "integer"
+    },
+    "split": {
+      "type": "string"
+    },
+    "sample": {
+      "type": "string"
+    },
+    "task": {
+      "type": "string"
+    },
+    "chat_idx": {
+      "type": "integer"
+    }
+  }
+}

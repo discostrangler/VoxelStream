@@ -1,0 +1,2 @@
+{"run_id": "steady", "sent": 150, "seconds": 49.67, "rate": 3.0, "unflushed": 0, "ok": 140, "bad_format": 4, "missing_scan": 6, "duplicate": 7}
+{"run_id": "burst", "sent": 60, "seconds": 1.0, "rate": 59.9, "unflushed": 0, "ok": 60, "bad_format": 0, "missing_scan": 0, "duplicate": 0}

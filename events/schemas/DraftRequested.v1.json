@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DraftRequested",
+  "x-producer": "orchestrator",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "chat_idx",
+    "model_version",
+    "sample",
+    "split",
+    "subject",
+    "task"
+  ],
+  "properties": {
+    "subject": {
+      "type": "integer"
+    },
+    "split": {
+      "type": "string"
+    },
+    "sample": {
+      "type": "string"
+    },
+    "task": {
+      "type": "string"
+    },
+    "chat_idx": {
+      "type": "integer"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "not_before": {
+      "type": "number"
+    },
+    "priority": {
+      "type": "string"
+    }
+  }
+}

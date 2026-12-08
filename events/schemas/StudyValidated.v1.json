@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StudyValidated",
+  "x-producer": "validator",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "checks"
+  ],
+  "properties": {
+    "checks": {
+      "type": "array"
+    }
+  }
+}

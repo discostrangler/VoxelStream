@@ -1,0 +1,3 @@
+[submodule "MindLLM"]
+	path = MindLLM
+	url = https://github.com/Graph-and-Geometric-Learning/MindLLM.git

@@ -1,0 +1,66 @@
+{
+  "sent_unique": 60,
+  "sent_by_kind": {
+    "ok": 60
+  },
+  "outcomes": {
+    "report": 60
+  },
+  "by_kind_and_outcome": [
+    {
+      "kind": "ok",
+      "outcome": "report",
+      "count": 60
+    }
+  ],
+  "report_rows": 60,
+  "duplicate_report_rows": 0,
+  "draft_generated_events": 60,
+  "wasted_gpu_generations": 0,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 0,
+  "transition_rejected": {},
+  "dlq_rows": 0,
+  "events_total": 720,
+  "events_by_type": {
+    "DraftStored": 120,
+    "DraftGenerated": 120,
+    "DraftRequested": 120,
+    "DraftStarted": 120,
+    "StudyValidated": 120,
+    "StudyUploaded": 120
+  },
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 15.074,
+      "p95": 15.074,
+      "max": 15.074
+    },
+    "upload_to_validated": {
+      "p50": 1.921,
+      "p95": 1.921,
+      "max": 1.922
+    },
+    "validated_to_started": {
+      "p50": 3.589,
+      "p95": 3.606,
+      "max": 3.606
+    },
+    "started_to_generated": {
+      "p50": 0.752,
+      "p95": 0.951,
+      "max": 0.951
+    },
+    "generated_to_stored": {
+      "p50": 8.963,
+      "p95": 10.131,
+      "max": 10.131
+    }
+  },
+  "PASS": true
+}

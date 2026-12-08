@@ -1,0 +1,43 @@
+{
+  "run_ids": [
+    "9ffe36fc"
+  ],
+  "sent_unique": 300,
+  "sent_by_kind": {
+    "ok": 300
+  },
+  "outcomes": {
+    "report": 300
+  },
+  "by_kind_and_outcome": [
+    {
+      "kind": "ok",
+      "outcome": "report",
+      "count": 300
+    }
+  ],
+  "report_rows": 300,
+  "duplicate_report_rows": 0,
+  "requests_delivered_more_than_once": 9,
+  "latency_s": {
+    "p50": 24.171,
+    "p95": 45.014,
+    "max": 52.473
+  },
+  "gpu_seconds_per_report": {
+    "p50": 0.2,
+    "p95": 0.2,
+    "max": 0.201
+  },
+  "upload_to_validated_s": {
+    "p50": 9.039,
+    "p95": 31.539,
+    "max": 34.039
+  },
+  "by_worker": {
+    "gen1": 155,
+    "gen0": 145
+  },
+  "result_messages_including_duplicates": 309,
+  "PASS": true
+}

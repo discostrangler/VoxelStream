@@ -1,0 +1,25 @@
+{
+  "sent_by_kind": {
+    "ok": 300
+  },
+  "outcomes": {
+    "report": 300
+  },
+  "report_rows": 300,
+  "duplicate_report_rows": 0,
+  "requests_delivered_more_than_once": 0,
+  "result_messages_including_duplicates": 300,
+  "latency_s": {
+    "p50": 13.327,
+    "p95": 19.126,
+    "max": 21.28
+  },
+  "PASS": true,
+  "killed_at_s_into_run": 20,
+  "partitions_of_killed_worker": [
+    0,
+    1
+  ],
+  "recovery_seconds": 10.64,
+  "served_by_gen1_before_kill": 28
+}

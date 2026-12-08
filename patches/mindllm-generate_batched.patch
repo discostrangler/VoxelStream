@@ -1,0 +1,47 @@
+From e677aa1fc4cf8b70a34b186debd014bdef86c54a Mon Sep 17 00:00:00 2001
+From: NeuroStream team
+Date: Mon, 7 Dec 2026 11:36:19 -0500
+Subject: [PATCH] generate_batched: one lm.generate per batch, rows re-packed
+ left-padded
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/models/mindllm.py | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+diff --git a/src/models/mindllm.py b/src/models/mindllm.py
+index 8080750..1c229ba 100644
+--- a/src/models/mindllm.py
++++ b/src/models/mindllm.py
+@@ -193,6 +193,31 @@ class MindLLM(MetricsRegistered):
+             )
+         return generated_tokens
+ 
++    @torch.no_grad()
++    def generate_batched(self, max_new_tokens=128, **batch):
++        """Same drafts as generate(), in ONE lm.generate call (NeuroStream batching experiment).
++
++        prepare_multimodal_inputs pads on the right (the Vicuna tokenizer does), but generation continues
++        from the last position of each row, so a right-padded row would continue from a pad. generate()
++        avoids this only at batch size 1. Here every row is re-packed left-padded first. The fMRI encoder
++        needs one subject per batch (safe_get_source), so callers group requests by subject."""
++        fmri_token_embeds = self.forward(**batch, return_fmri_tokens=True)
++        chat = batch["prompt"]
++        emb, mask, _, _, _ = self.prepare_multimodal_inputs(
++            chat["input_ids"], chat["attention_mask"], None, fmri_token_embeds
++        )
++        n = mask.sum(1)
++        L = int(n.max())
++        left_e = emb.new_zeros(emb.size(0), L, emb.size(2))
++        left_m = mask.new_zeros(emb.size(0), L)
++        for i in range(emb.size(0)):
++            left_e[i, L - n[i]:] = emb[i, mask[i].bool()]
++            left_m[i, L - n[i]:] = 1
++        toks = self.lm.generate(
++            input_ids=None, inputs_embeds=left_e, attention_mask=left_m, max_new_tokens=max_new_tokens
++        )
++        return [t.tolist() for t in toks]
++
+     def training_step(self, batch, batch_idx):
+         batch["voxels"] = adapt_voxels(batch["voxels"], True)
+         losses = self.forward(**batch)

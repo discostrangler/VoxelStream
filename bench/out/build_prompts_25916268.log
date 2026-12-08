@@ -1,0 +1,24 @@
+INFO:datasets:PyTorch version 2.2.2 available.
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+INFO:root:Loaded 616767 samples from coco-caption
+INFO:root:Reading train 591753, val 25014, test 0 from coco-caption
+INFO:root:Total 616767
+INFO:root:Total 123287
+INFO:root:Loaded 951746 samples from coco-caption-previous
+INFO:root:Reading train 857225, val 0, test 94521 from coco-caption-previous
+INFO:root:Total 951746
+INFO:root:Total 190246
+INFO:root:Loaded 117684 samples from coco-qa
+INFO:root:Reading train 78736, val 0, test 38948 from coco-qa
+INFO:root:Total 117684
+INFO:root:Total 117684
+INFO:root:Loaded 18201 samples from a-okvqa
+INFO:root:Reading train 17056, val 1145, test 0 from a-okvqa
+INFO:root:Total 18201
+INFO:root:Total 18201
+DatasetPrompter built in 639s
+saved 64351 chat records to <repo>/store/prompts.pkl (13 MB)
+Prompter loaded in 0.1s
+You're using a LlamaTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+CHECK 129/129 batches identical (1000 items)

@@ -1,0 +1,49 @@
+{
+  "run_ids": [
+    "40137517"
+  ],
+  "sent_unique": 300,
+  "sent_by_kind": {
+    "ok": 300
+  },
+  "outcomes": {
+    "dead:scan_file_missing": 64,
+    "report": 236
+  },
+  "by_kind_and_outcome": [
+    {
+      "kind": "ok",
+      "outcome": "dead:scan_file_missing",
+      "count": 64
+    },
+    {
+      "kind": "ok",
+      "outcome": "report",
+      "count": 236
+    }
+  ],
+  "report_rows": 236,
+  "duplicate_report_rows": 0,
+  "requests_delivered_more_than_once": 0,
+  "latency_s": {
+    "p50": 5.533,
+    "p95": 10.41,
+    "max": 13.11
+  },
+  "gpu_seconds_per_report": {
+    "p50": 0.2,
+    "p95": 0.201,
+    "max": 0.202
+  },
+  "upload_to_validated_s": {
+    "p50": 2.361,
+    "p95": 6.028,
+    "max": 7.861
+  },
+  "by_worker": {
+    "gen1": 107,
+    "gen0": 129
+  },
+  "result_messages_including_duplicates": 236,
+  "PASS": true
+}

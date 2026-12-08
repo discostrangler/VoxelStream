@@ -1,0 +1,54 @@
+{
+  "capacity_b32_l4": {
+    "batch": 32,
+    "lanes": 4,
+    "PASS": true,
+    "outcomes": {
+      "report": 3000
+    },
+    "duplicate_report_rows": 0,
+    "wasted_gpu_generations": 0,
+    "draft_skipped_events": 0,
+    "studies_split_across_partitions": 0,
+    "broken_causation_links": 0,
+    "latency_s": {
+      "upload_to_stored": {
+        "p50": 14.187,
+        "p95": 14.201,
+        "max": 27.647
+      },
+      "upload_to_validated": {
+        "p50": 1.587,
+        "p95": 1.6,
+        "max": 1.601
+      },
+      "validated_to_started": {
+        "p50": 6.684,
+        "p95": 7.985,
+        "max": 8.513
+      },
+      "started_to_generated": {
+        "p50": 0.065,
+        "p95": 0.065,
+        "max": 0.066
+      },
+      "generated_to_stored": {
+        "p50": 5.958,
+        "p95": 7.556,
+        "max": 17.931
+      }
+    },
+    "throughput": {
+      "generated": 3000,
+      "stored": 3000,
+      "gpu_drafts_per_s": 779.4869248498003,
+      "e2e_reports_per_s": 108.50844905399555,
+      "drain_s": 27.647616624832153
+    }
+  },
+  "best_config": {
+    "batch": 32,
+    "lanes": 4,
+    "e2e_reports_per_s": 108.50844905399555
+  }
+}

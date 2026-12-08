@@ -1,0 +1,3 @@
+{"event": "ready", "worker": "cpu0", "gpu": "dry-run", "load_seconds": 0.0}
+%4|1796424739.414|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker 10.32.36.75:19092/1: Broker: Coordinator load in progress: retrying
+{"event": "stopped", "worker": "cpu0", "served": 185}

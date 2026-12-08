@@ -1,0 +1,13 @@
+{
+  "contract": "window.NS bus: ev {type, e, t, instant, speed, sim}, tick {t}, reset, cmd {type: upload}",
+  "modules": [
+    {"name": "Ingest", "tag": "ns-upload", "src": "upload.js", "version": "1.0.0", "area": "up", "window": "Hospital upload", "listens": ["ev: upload"]},
+    {"name": "Streams", "tag": "ns-queue", "src": "queue.js", "version": "1.0.0", "area": "kq", "window": "Kafka topics", "listens": ["ev: all"]},
+    {"name": "Validation", "tag": "ns-validate", "src": "validate.js", "version": "1.0.0", "area": "sp", "window": "Spark validation", "listens": ["ev: validated, dead"]},
+    {"name": "Inbox", "tag": "ns-inbox", "src": "inbox.js", "version": "1.0.0", "area": "inbox", "window": "Radiologist inbox", "listens": ["ev: gen_end"]},
+    {"name": "Lakehouse", "tag": "ns-lake", "src": "lake.js", "version": "1.0.0", "area": "lake", "window": "Delta Lake tables", "listens": ["ev: gen_end, dead"]},
+    {"name": "Inference", "tag": "ns-gpu", "src": "gpu.js", "version": "1.0.0", "area": "gpu", "window": "GPU generators", "listens": ["ev: gen_start, gen_end", "tick"]},
+    {"name": "Dead letters", "tag": "ns-dead", "src": "dead.js", "version": "1.0.0", "area": "dl", "window": "Dead-letter queue", "listens": ["ev: dead"]},
+    {"name": "Operations", "tag": "ns-ops", "src": "ops.js", "version": "1.0.0", "area": "ops", "window": "Operations", "listens": ["ev: all", "tick"]}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "sent_by_kind": {
+    "ok": 300
+  },
+  "outcomes": {
+    "report": 300
+  },
+  "report_rows": 300,
+  "duplicate_report_rows": 0,
+  "requests_delivered_more_than_once": 9,
+  "result_messages_including_duplicates": 309,
+  "latency_s": {
+    "p50": 24.171,
+    "p95": 45.014,
+    "max": 52.473
+  },
+  "PASS": true,
+  "validator_down_s": 22.1,
+  "requests_table_rows": 300,
+  "requests_validated_twice": 0
+}
