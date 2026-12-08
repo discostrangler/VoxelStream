@@ -109,7 +109,7 @@ def fig_load(S, P, out):
         if os.path.exists(evp):
             ev = pd.read_parquet(evp)
             t, n = inflight(ev, ev.ts.min())
-            ax[0].plot(t, n, color=C[i], label=f"{k[5:]} capacity ({S[k]['rate']}/s)")
+            ax[0].plot(t, n, color=C[i], label=f"{S[k]['rate']:g} requests/s")
     ax[0].set_xlabel("seconds since first upload"); ax[0].set_ylabel("studies in flight")
     ax[0].set_title("Queue depth (uploaded, not yet stored)", loc="left"); ax[0].legend()
     lat = [S[k]["latency_s"]["upload_to_stored"] for k in keys]
@@ -119,7 +119,7 @@ def fig_load(S, P, out):
         ax[1].plot(x, y, color=col, marker="o", ms=6, label=q)
         for xi, yi in zip(x, y):
             ax[1].annotate(f"{yi:.1f}s", (xi, yi), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=8, color=INK)
-    ax[1].set_xticks(x, [k[5:] for k in keys]); ax[1].set_xlabel("offered load (× measured capacity)")
+    ax[1].set_xticks(x, [f"{S[k]['rate']:g}" for k in keys]); ax[1].set_xlabel("offered load (requests/s)")
     ax[1].set_ylabel("seconds"); ax[1].set_title("Upload → stored report", loc="left"); ax[1].legend()
     ax[1].set_ylim(bottom=0)
     save(fig, out, "3_load_sweep")

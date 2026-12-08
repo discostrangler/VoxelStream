@@ -260,6 +260,25 @@ sbatch --gres=gpu:1 demo/run_record.sbatch
 python -m http.server -d demo/site 8000         # http://localhost:8000
 ```
 
+### Subject-aware micro-batching
+
+The event-driven worker can wait briefly for more requests from the same subject. With
+`--coalesce-ms 25`, it drains already available messages, then polls until a subject can fill a GPU pass,
+the 25 ms collection window expires, or it reaches `--poll-size`. MindLLM still runs one subject per pass.
+Set `--coalesce-ms 0` to measure the same policy with no additional wait. Omitting the flag uses the
+original Kafka poll.
+
+To compare 0 ms and 25 ms on Torch, run these benchmarks one at a time. They use the same GPU batch size,
+traffic mix, and offered rates (10, 20, and 30 requests/s). Compare `batching.mean_requests_per_pass`,
+`throughput.e2e_reports_per_s`, and `latency_s.upload_to_stored.p95` in the two summaries.
+
+```bash
+sbatch bench/run_pipeline_bench.sbatch --out bench/out/coalesce_0 --configs 8x1 --steps capacity load \
+    --cap-n 500 --load-s 30 --load-base-rate 20 --coalesce-ms 0 --strict
+sbatch bench/run_pipeline_bench.sbatch --out bench/out/coalesce_25 --configs 8x1 --steps capacity load \
+    --cap-n 500 --load-s 30 --load-base-rate 20 --coalesce-ms 25 --strict
+```
+
 ## 6. Limitations
 
 - **Simulated arrivals.** Uploads are historical NSD trials replayed at controlled rates, not scanner

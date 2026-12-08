@@ -13,5 +13,6 @@ export SPARK_DRIVER_MEMORY=3g
 cd "${SLURM_SUBMIT_DIR:-.}"   # submit from the repository root
 source hpc/env.sh
 $PY_SPARK events/tests/test_statemachine.py || exit 1
+$PY_SPARK events/tests/test_batch_window.py || exit 1
 $PY_SPARK events/failure_tests.py | tee /dev/stderr | grep -q '^SUMMARY .*false' && { echo "FAILURE TESTS DID NOT ALL PASS"; exit 1; }
 $PY_SPARK bench/pipeline_bench.py --out bench/out/spark_ceiling_${TAG:-v2} --dry-run 0.002 --configs 32x4 --cap-n 3000 --steps capacity

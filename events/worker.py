@@ -28,8 +28,9 @@ from confluent_kafka import Consumer, KafkaError, Producer, TopicPartition
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "pipeline")]
 import envelope as E  # noqa: E402
+from batch_window import collect_subject_batch  # noqa: E402
 from common import MODEL_VERSION, PRODUCER_CONF, bootstrap  # noqa: E402
-from generator import ScanStore, make_model  # noqa: E402
+from generator import ScanStore, make_model, subject_batches  # noqa: E402
 
 STOP = False
 DONE_STATES = {"GENERATED", "COMPLETED", "DEAD"}
@@ -84,7 +85,9 @@ def main():
     ap.add_argument("--poll-size", type=int, default=0,
                     help="jobs pulled per round (default: --batch-size); larger lets GPU batches fill per subject")
     ap.add_argument("--batch-wait", type=float, default=0.05, metavar="SECONDS",
-                    help="how long to wait for a batch to fill; librdkafka blocks the whole timeout otherwise")
+                    help="Kafka poll timeout, or initial idle poll timeout with --coalesce-ms")
+    ap.add_argument("--coalesce-ms", type=int, metavar="MS",
+                    help="enable subject-aware batching and wait up to MS after the first message (0 drains only ready jobs)")
     ap.add_argument("--subjects", type=int, nargs="+", default=list(range(1, 9)))
     ap.add_argument("--dry-run", type=float, default=None, metavar="SECONDS")
     ap.add_argument("--fail-every", type=int, default=0)
@@ -92,6 +95,10 @@ def main():
     ap.add_argument("--crash-after-publish", type=int, default=0, metavar="N")
     ap.add_argument("--no-idempotency", action="store_true", help="ablation: skip the study.state check")
     args = ap.parse_args()
+    if args.batch_size < 1 or args.poll_size < 0:
+        ap.error("--batch-size must be positive and --poll-size must be nonnegative")
+    if args.coalesce_ms is not None and args.coalesce_ms < 0:
+        ap.error("--coalesce-ms must be nonnegative")
     signal.signal(signal.SIGTERM, _stop)
     signal.signal(signal.SIGINT, _stop)
 
@@ -118,43 +125,59 @@ def main():
 
     stats = {"served": 0, "skipped": 0, "failed": 0, "generated": 0}
     batches = 0
-    while not STOP:
-        msgs = [m for m in consumer.consume(num_messages=args.poll_size or args.batch_size, timeout=args.batch_wait)
+
+    def poll(size, timeout):
+        return [m for m in consumer.consume(num_messages=size, timeout=timeout)
                 if m.error() is None or m.error().code() != KafkaError._PARTITION_EOF]
-        if not msgs:
+
+    def prepare(m):
+        if m.error():
+            return None
+        tag = f"{m.partition()}/{m.offset()}"
+        try:
+            job = json.loads(m.value())
+        except ValueError:
+            job = None
+        if job is None or E.check(job) or job.get("type") != "DraftRequested":
+            producer.produce(E.TOPIC_DLQ, key="bad-job", value=json.dumps({"invalid_job": m.value().decode("utf-8", "replace")[:2000], "worker": me}))
+            return None
+        s = None if args.no_idempotency else cache.get(job["request_id"])
+        if s and (s["state"] in DONE_STATES or s["attempt"] > job["attempt"]):
+            emit("DraftSkipped", job, {"worker": me, "reason": "already_" + s["state"].lower() if s["state"] in DONE_STATES
+                                       else "superseded_attempt", "seen_state": s["state"]}, job["event_id"], tag)
+            stats["skipped"] += 1
+            return None
+        p = job["payload"]
+        try:
+            return job, tag, store.get(p["subject"], p["split"], p["sample"])
+        except LookupError as e:
+            cls, retryable = classify(e)
+            emit("DraftFailed", job, {"worker": me, "error_class": cls, "retryable": retryable, "error": cls},
+                 job["event_id"], tag)
+            stats["failed"] += 1
+            return None
+
+    poll_size = args.poll_size or args.batch_size
+    while not STOP:
+        if args.coalesce_ms is None:
+            msgs = poll(poll_size, args.batch_wait)
+            received = len(msgs)
+            work = [item for m in msgs if (item := prepare(m)) is not None]
+        else:
+            received, work = collect_subject_batch(poll, prepare, poll_size=poll_size, batch_size=args.batch_size,
+                                                   wait_s=args.coalesce_ms / 1000, idle_wait_s=args.batch_wait)
+        if not received:
             continue
-        work = []
-        for m in msgs:
-            if m.error():
-                continue
-            tag = f"{m.partition()}/{m.offset()}"
-            try:
-                job = json.loads(m.value())
-            except ValueError:
-                job = None
-            if job is None or E.check(job) or job.get("type") != "DraftRequested":
-                producer.produce(E.TOPIC_DLQ, key="bad-job", value=json.dumps({"invalid_job": m.value().decode("utf-8", "replace")[:2000], "worker": me}))
-                continue
-            s = None if args.no_idempotency else cache.get(job["request_id"])
-            if s and (s["state"] in DONE_STATES or s["attempt"] > job["attempt"]):
-                emit("DraftSkipped", job, {"worker": me, "reason": "already_" + s["state"].lower() if s["state"] in DONE_STATES
-                                           else "superseded_attempt", "seen_state": s["state"]}, job["event_id"], tag)
-                stats["skipped"] += 1
-                continue
-            p = job["payload"]
-            try:
-                work.append((job, tag, store.get(p["subject"], p["split"], p["sample"])))
-            except LookupError as e:
-                cls, retryable = classify(e)
-                emit("DraftFailed", job, {"worker": me, "error_class": cls, "retryable": retryable, "error": cls},
-                     job["event_id"], tag)
-                stats["failed"] += 1
         if work:
-            started = {id(j): emit("DraftStarted", j, {"worker": me, "gpu": model.gpu, "batch_size": len(work)},
-                                   j["event_id"], tag)["event_id"] for j, tag, _ in work}
+            reqs = [(dict(j["payload"], request_id=j["request_id"]), v) for j, _, v in work]
+            sizes = [0] * len(reqs)
+            for indices in subject_batches(reqs, args.batch_size):
+                for i in indices:
+                    sizes[i] = len(indices)
+            started = [emit("DraftStarted", j, {"worker": me, "gpu": model.gpu, "batch_size": sizes[i]},
+                            j["event_id"], tag)["event_id"] for i, (j, tag, _) in enumerate(work)]
             producer.poll(0)
             t0 = time.time()
-            reqs = [(dict(j["payload"], request_id=j["request_id"]), v) for j, _, v in work]
             try:
                 drafts, err = model.generate(reqs, max_batch=args.batch_size), None
             except Exception as e:  # noqa: BLE001 - every model failure is reported, the orchestrator decides
@@ -165,14 +188,14 @@ def main():
             for i, (j, tag, _) in enumerate(work):
                 if err is None:
                     emit("DraftGenerated", j, {"worker": me, "gpu": model.gpu, "draft": drafts[i], "gpu_seconds": dt / len(work),
-                                               "batch_size": len(work), "started_ts": t0,
+                                               "batch_size": sizes[i], "started_ts": t0,
                                                **{k: j["payload"][k] for k in E.STUDY}, "model_version": MODEL_VERSION},
-                         started[id(j)], tag)
+                         started[i], tag)
                     stats["generated"] += 1
                 else:
                     cls, retryable = classify(err)
                     emit("DraftFailed", j, {"worker": me, "error_class": cls, "retryable": retryable,
-                                            "error": f"{type(err).__name__}: {err}"[:300]}, started[id(j)], tag)
+                                            "error": f"{type(err).__name__}: {err}"[:300]}, started[i], tag)
                     stats["failed"] += 1
         if producer.flush(60) != 0:
             print(json.dumps({"event": "flush_timeout_exit", "worker": me}), flush=True)
@@ -180,10 +203,10 @@ def main():
             sys.exit(2)
         batches += 1
         if args.crash_after_publish and batches == args.crash_after_publish:
-            print(json.dumps({"event": "injected_crash_after_publish", "worker": me, "uncommitted": len(msgs), "ts": time.time()}), flush=True)
+            print(json.dumps({"event": "injected_crash_after_publish", "worker": me, "uncommitted": received, "ts": time.time()}), flush=True)
             os._exit(9)
         consumer.commit(asynchronous=False)
-        stats["served"] += len(msgs)
+        stats["served"] += received
     consumer.close()
     print(json.dumps({"event": "stopped", "worker": me, **stats}), flush=True)
 

@@ -6,7 +6,7 @@ check (every request ends as a report or a dead-letter, no duplicates) runs on e
 
     capacity   burst of --cap-n requests for each (batch size, lanes) config; lanes = worker processes on
                the one GPU. Capacity = drafts generated per second, and end-to-end = stored per second
-    load       steady traffic at 0.5x, 1x and 1.5x the best config's end-to-end capacity, --load-s each
+    load       steady traffic at 0.5x, 1x and 1.5x capacity (or --load-base-rate), --load-s each
     bursts     100 / 1000 / 5000 requests at once with the best config: time to drain, latency
     parity     the model bench's quality items through the pipeline at batch 1, drafts compared with the
                standalone drafts (bench/out/<tag>/quality_items.parquet)
@@ -37,7 +37,7 @@ CONFIGS = [(1, 1), (4, 1), (16, 1), (32, 1), (4, 2), (16, 2), (16, 4)]
 class Bench(FT.Run):
     def __init__(self, out, dry_run=None):
         self.name, self.dir, self.procs = "bench", out, {}
-        self.extra = ["--dry-run", str(dry_run)] if dry_run is not None else []
+        self.worker_args = ["--dry-run", str(dry_run)] if dry_run is not None else []
         self.poll_factor = 1
         os.makedirs(out, exist_ok=True)
         self.lanes = None
@@ -54,7 +54,7 @@ class Bench(FT.Run):
             # each worker's log is per config, so wait_log sees this config's "ready"
             self.start(f"gpu{i}_b{batch}_l{lanes}", [PY_GEN, "events/worker.py", "--worker-id", f"gpu{i}",
                                                     "--batch-size", str(batch),
-                                                    "--poll-size", str(batch * self.poll_factor), *self.extra],
+                                                    "--poll-size", str(batch * self.poll_factor), *self.worker_args],
                        # several GPUs: lanes round-robin, one GPU each; one GPU: unchanged (all lanes share it)
                        env={"CUDA_VISIBLE_DEVICES": str(i % self.gpus)} if self.gpus > 1 else None)
         for i in range(lanes):
@@ -93,12 +93,18 @@ def account(step_dir, wait):
         "e2e_reports_per_s": len(sto) / (sto.max() - up.min()) if len(sto) else None,
         "drain_s": float(sto.max() - up.min()) if len(sto) else None,
     }
+    sizes = ev.loc[ev.type == "DraftStarted", "payload"].map(lambda p: json.loads(p).get("batch_size")).dropna()
+    acc["batching"] = {
+        # Each pass appears once per request it contains. Weight each row by 1 / pass size.
+        "mean_requests_per_pass": round(len(sizes) / (1 / sizes).sum(), 2) if len(sizes) else None,
+        "requests_by_pass_size": sizes.astype(int).value_counts().sort_index().to_dict(),
+    }
     return acc
 
 
 def keep(acc):
     k = ["PASS", "outcomes", "duplicate_report_rows", "wasted_gpu_generations", "draft_skipped_events",
-         "studies_split_across_partitions", "broken_causation_links", "latency_s", "throughput"]
+         "studies_split_across_partitions", "broken_causation_links", "latency_s", "throughput", "batching"]
     return {x: acc.get(x) for x in k}
 
 
@@ -108,24 +114,34 @@ def main():
     ap.add_argument("--standalone", default=None)
     ap.add_argument("--cap-n", type=int, default=600)
     ap.add_argument("--load-s", type=int, default=120)
+    ap.add_argument("--load-base-rate", type=float, help="fixed requests/s at 1x, for comparisons at matched load")
     ap.add_argument("--steps", nargs="+", default=["capacity", "load", "bursts", "parity"])
     ap.add_argument("--configs", default=None, help="e.g. 1x1,16x2 (batch x lanes)")
     ap.add_argument("--bursts", type=int, nargs="+", default=[100, 1000, 5000])
     ap.add_argument("--parity-n", type=int, default=0, help="send only the first N standalone items (0 = all)")
     ap.add_argument("--poll-factor", type=int, default=8, help="worker pulls batch x this per round (1 = naive)")
+    ap.add_argument("--coalesce-ms", type=int, help="enable the subject-aware worker wait, in milliseconds")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any step fails accounting (gates a chained job)")
     ap.add_argument("--gpus", type=int, default=1, help="spread worker lanes round-robin over this many GPUs")
     ap.add_argument("--dry-run", type=float, default=None, help="CPU check of this script: fake S-second drafts")
     args = ap.parse_args()
+    if args.coalesce_ms is not None and args.coalesce_ms < 0:
+        ap.error("--coalesce-ms must be nonnegative")
+    if args.load_base_rate is not None and not (0 < args.load_base_rate < float("inf")):
+        ap.error("--load-base-rate must be finite and positive")
     out = os.path.abspath(args.out)
     configs = [tuple(map(int, c.split("x"))) for c in args.configs.split(",")] if args.configs else CONFIGS
     b = Bench(out, args.dry_run)
     b.poll_factor = args.poll_factor
     b.gpus = args.gpus
+    if args.coalesce_ms is not None:
+        b.worker_args.extend(["--coalesce-ms", str(args.coalesce_ms)])
     summ_path = f"{out}/summary.json"
     S = json.load(open(summ_path)) if os.path.exists(summ_path) else {}
 
     def save(key, val):
+        if args.coalesce_ms is not None:
+            val = {**val, "coalesce_ms": args.coalesce_ms}
         S[key] = val
         json.dump(S, open(summ_path, "w"), indent=2, default=str)
         print(key, json.dumps(val, default=str), flush=True)
@@ -144,9 +160,10 @@ def main():
         save("best_config", {"batch": best["batch"], "lanes": best["lanes"], "gpus": best.get("gpus", 1), "e2e_reports_per_s": cap})
         if "load" in args.steps:
             b.workers(best["batch"], best["lanes"])
+            base_rate = args.load_base_rate if args.load_base_rate is not None else cap
             for f in (0.5, 1.0, 1.5):
                 d = f"{out}/load_{f}x"
-                rate = round(f * cap, 2)
+                rate = round(f * base_rate, 2)
                 replay(d, "--rate", rate, "--count", int(rate * args.load_s), "--seed", int(f * 10), "--run-id", f"load_{f}x")
                 save(f"load_{f}x", {"rate": rate, **keep(account(d, 1800))})
         if "bursts" in args.steps:
