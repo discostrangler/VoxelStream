@@ -279,6 +279,28 @@ sbatch bench/run_pipeline_bench.sbatch --out bench/out/coalesce_25 --configs 8x1
     --cap-n 500 --load-s 30 --load-base-rate 20 --coalesce-ms 25 --strict
 ```
 
+### Delta Lake compaction benchmark
+
+On a CPU node, use the completed `events` Delta table from a pipeline replay. A 5,000–10,000-request
+run is a good starting point. Run the command after the pipeline stops and before the next benchmark
+resets the lake. It uses the existing `neurostream-spark` Python environment.
+
+```bash
+source hpc/env.sh
+"$PY_SPARK" bench/compact_delta.py --table "$NS_LAKE/events" \
+    --out bench/out/delta_compaction/summary.json --repeats 10
+```
+
+The benchmark runs Delta `OPTIMIZE` through Delta-rs on a temporary copy and compares the before and
+after snapshots using an event count grouped by type and minute. It warms both snapshots, alternates
+the query order, and checks that every query returns the same counts. Disk space for the copy and its
+compacted files is needed beside the output JSON. The temporary copy is deleted when the benchmark ends.
+
+Report the **active file count and bytes**, **median query time before and after**, and **compaction
+time** from the JSON. Query timings cover Delta-rs/PyArrow reads and aggregation, with the snapshots
+already loaded. They measure storage and read performance in this benchmark. For a local check using
+synthetic Delta files, run `"$PY_SPARK" bench/tests/test_compact_delta.py`.
+
 ## 6. Limitations
 
 - **Simulated arrivals.** Uploads are historical NSD trials replayed at controlled rates, not scanner
@@ -299,6 +321,7 @@ sbatch bench/run_pipeline_bench.sbatch --out bench/out/coalesce_25 --configs 8x1
 | Anushk Pandey | project plan, HPC runbook, dataset audit, official-evaluation go/no-go incl. METEOR/SPICE on the cluster, architecture |
 | Akshat Mishra | pipeline fixes, batched generation, real-model integration, benchmarks and results, final repository |
 | Dipesh Kumar | |
+| Shashwat Roy | subject-aware GPU micro-batching, Delta Lake compaction benchmarking, and validation |
 
 Built on [MindLLM](https://github.com/Graph-and-Geometric-Learning/MindLLM) and the
 [Natural Scenes Dataset](https://naturalscenesdataset.org/).
