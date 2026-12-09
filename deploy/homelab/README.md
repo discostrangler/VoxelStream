@@ -65,8 +65,12 @@ Expect `"PASS": true` and 60 stored reports in `lake_events/reports` (can inspec
 Any host-side script (this repo) can talk to the broker with:
 
 ```bash
-export KAFKA_BOOTSTRAP=localhost:29092
+export KAFKA_BOOTSTRAP=localhost:29092          # on the homelab
+export KAFKA_BOOTSTRAP=100.114.195.10:29092     # over the tailnet (the Mac worker — deploy/mac/)
 ```
+
+The broker's EXTERNAL listener is bound to the tailscale IP, so tailnet machines (e.g. the Mac MPS
+worker) join this same broker and the same topics — see `deploy/mac/README.md`.
 
 ## Notes
 

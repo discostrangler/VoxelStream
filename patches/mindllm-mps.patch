@@ -1,0 +1,127 @@
+--- a/src/models/mindllm.py
++++ b/src/models/mindllm.py
+@@ -66,7 +66,7 @@
+         self.save_hyperparameters()
+ 
+         self.model_id = model_id
+-        attn_implementation = (
++        attn_implementation = os.environ.get("NS_ATTN_IMPL") or (
+             "flash_attention_2"
+             if (
+                 os.environ.get("WANDB_MODE") != "disabled" and torch.cuda.is_available()
+@@ -74,11 +74,15 @@
+             else "sdpa"
+         )
+ 
++        # Apple Silicon (MPS): NS_PT_DTYPE=float16 if bf16 misbehaves. Without CUDA, "auto" would let
++        # accelerate spread/offload weights by free RAM (disk offload on a busy Mac), so pin to CPU:
++        # generator.py then moves the model to mps parameter by parameter (low peak RAM).
++        device_map = os.environ.get("NS_PT_DEVICE_MAP") or ("auto" if torch.cuda.is_available() else "cpu")
+         self.lm = AutoModelForCausalLM.from_pretrained(
+             model_id,
+             attn_implementation=attn_implementation,
+-            torch_dtype=torch.bfloat16,
+-            device_map="auto",
++            torch_dtype=getattr(torch, os.environ.get("NS_PT_DTYPE", "bfloat16")),
++            device_map=device_map,
+         )
+         remove_hook_from_module(self.lm, recurse=True)
+         self.lm.resize_token_embeddings(len(tokenizer))
+--- a/src/metrics.py
++++ b/src/metrics.py
+@@ -8,6 +8,21 @@
+ from src.dataset import DatasetSource
+ from lightning import LightningModule
+ import logging
++import os
++
++
++def metric_or_none(factory):
++    """SPICE/METEOR constructors reach out at init: SPICE downloads the Stanford CoreNLP jars (and needs
++    Java); METEOR spawns a Java process. On machines without them (the Mac MPS worker) degrade to no
++    metric instead of failing the model load; the cluster scoring path is unchanged (they construct).
++    Set NS_SKIP_SCORING_METRICS=1 to skip both everywhere (they are not needed for generation)."""
++    if os.environ.get("NS_SKIP_SCORING_METRICS") == "1":
++        return None
++    try:
++        return factory()
++    except Exception as exc:  # noqa: BLE001 - optional research metrics
++        logging.warning("metric %s unavailable, skipping: %s", factory.__name__, exc)
++        return None
+ 
+ 
+ class MetricsRegistered(LightningModule):
+@@ -19,11 +34,14 @@
+     def update_metrics(self, preds, target, source):
+         self._appeared.add(source)
+         for metric in self._metrics[source].values():
+-            metric.update(preds, target)
++            if metric is not None:
++                metric.update(preds, target)
+ 
+     def log_metrics(self, stage="test"):
+         for source in self._appeared:
+             for name, metric in self._metrics[source].items():
++                if metric is None:
++                    continue
+                 result = metric.compute()
+                 if isinstance(result, dict):
+                     for subname, value in result.items():
+@@ -34,24 +52,25 @@
+     def reset_metrics(self):
+         for source in self._appeared:
+             for metric in self._metrics[source].values():
+-                metric.reset()
++                if metric is not None:
++                    metric.reset()
+ 
+ 
+ def get_all_metrics():
+     metrics = {
+         DatasetSource.COCO_CAPTION_PREVIOUS.value: {
+             "bleu": COCOBLEU(),
+-            "meteor": COCOMETEOR(),
++            "meteor": metric_or_none(COCOMETEOR),
+             "rouge": COCOROUGE(),
+             "cider": COCOCIDEr(),
+-            "spice": COCOSPICE(),
++            "spice": metric_or_none(COCOSPICE),
+         },
+         DatasetSource.COCO_CAPTION.value: {
+             "bleu": COCOBLEU(),
+-            "meteor": COCOMETEOR(),
++            "meteor": metric_or_none(COCOMETEOR),
+             "rouge": COCOROUGE(),
+             "cider": COCOCIDEr(),
+-            "spice": COCOSPICE(),
++            "spice": metric_or_none(COCOSPICE),
+         },
+         DatasetSource.COCO_QA.value: {
+             "accuracy": ShortPhraseAccuracy(),
+@@ -62,7 +81,7 @@
+             "bleu@3": SacreBLEUScore(3),
+             "bleu@4": SacreBLEUScore(4),
+             "cider": COCOCIDEr(),
+-            "meteor": COCOMETEOR(),
++            "meteor": metric_or_none(COCOMETEOR),
+         },
+         DatasetSource.VISUAL_GENOME.value: {
+             "accuracy": ShortPhraseAccuracy(),
+@@ -161,7 +180,7 @@
+             "bleu@2": SacreBLEUScore(2),
+             "bleu@3": SacreBLEUScore(3),
+             "bleu@4": SacreBLEUScore(4),
+-            "meteor": COCOMETEOR(),
++            "meteor": metric_or_none(COCOMETEOR),
+             "rouge": COCOROUGE(),
+             "cider": COCOCIDEr(),
+         }
+@@ -564,7 +583,7 @@
+             "bleu@2": SacreBLEUScore(2),
+             "bleu@3": SacreBLEUScore(3),
+             "bleu@4": SacreBLEUScore(4),
+-            "meteor": COCOMETEOR(),
++            "meteor": metric_or_none(COCOMETEOR),
+             "rouge": COCOROUGE(),
+             "cider": COCOCIDEr(),
+         }

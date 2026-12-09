@@ -11,11 +11,14 @@ import argparse
 import json
 import os
 import random
+import sys
 import time
 
 import torch
 from omegaconf import OmegaConf
 from lightning.pytorch.utilities import move_data_to_device
+
+sys.path.insert(0, os.getcwd())  # run from the MindLLM repo root so `import src` resolves
 
 from src.dataset import create_tokenizer, fMRIInstructionDataModule
 from src.models.mindllm import MindLLM
@@ -26,6 +29,21 @@ CKPT = "data/models/MindLLM/mindllm-base.ckpt"
 # The checkpoint's saved hparams do not carry the encoder, so pass it as main.py does.
 # Verified on CPU: this config matches every fmri_encoder weight in the checkpoint (strict).
 ENCODER = OmegaConf.load("config/encoder/neuro_informed_attn.yaml")
+
+
+def sync(device):
+    if device.type == "cuda":
+        torch.cuda.synchronize()
+    elif device.type == "mps":
+        torch.mps.synchronize()
+
+
+def device_name(device):
+    if device.type == "cuda":
+        return torch.cuda.get_device_name(0)
+    if device.type == "mps":
+        return "mps (Apple GPU)"
+    return str(device)
 
 
 def first_n_batches(dl, n):
@@ -85,10 +103,10 @@ def run(model, batches, device):
     preds, secs = [], []
     for b in batches:
         b = move_data_to_device(b, device)
-        torch.cuda.synchronize()
+        sync(device)
         t = time.time()
         toks = model.generate(**b)
-        torch.cuda.synchronize()
+        sync(device)
         secs.append(time.time() - t)
         preds.append(model.tokenizer.batch_decode(toks, skip_special_tokens=True)[0].strip())
     return preds, secs
@@ -101,7 +119,7 @@ def main():
     ap.add_argument("--out", default="../outputs/smoke")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    device = torch.device("cuda")
+    device = torch.device(os.environ.get("NS_DEVICE", "cuda"))
     random.seed(0)
 
     t0 = time.time()
@@ -111,7 +129,7 @@ def main():
     )
     # strict=False is needed because the LM weights come from VICUNA, not the ckpt;
     # make sure the trained encoder and projector really were loaded.
-    sd = torch.load(CKPT, map_location="cpu")["state_dict"]
+    sd = torch.load(CKPT, map_location="cpu", weights_only=False)["state_dict"]  # trusted own checkpoint
     mine = model.state_dict()
     trained = [k for k in sd if k.startswith(("fmri_encoder.", "projector."))]
     bad = [k for k in trained if k not in mine or not torch.equal(mine[k].cpu().to(sd[k].dtype), sd[k])]
@@ -120,10 +138,10 @@ def main():
     del sd
     model.to(device).eval()
     load_s = time.time() - t0
-    print(f"model loaded in {load_s:.0f}s on {torch.cuda.get_device_name(0)}, "
-          f"{torch.cuda.memory_allocated() / 2**30:.1f} GiB allocated", flush=True)
+    mem = f", {torch.cuda.memory_allocated() / 2**30:.1f} GiB allocated" if device.type == "cuda" else ""
+    print(f"model loaded in {load_s:.0f}s on {device_name(device)}{mem}", flush=True)
 
-    summary = {"gpu": torch.cuda.get_device_name(0), "load_seconds": load_s, "tasks": {}}
+    summary = {"gpu": device_name(device), "load_seconds": load_s, "tasks": {}}
     for task in TASKS:
         dm = fMRIInstructionDataModule(tokenizer=tok, task=task, subjects=[args.subject],
                                        group_by_coco=False, num_workers=0, batch_size=1)
@@ -153,7 +171,10 @@ def main():
                 f.write(json.dumps({"id": str(sid), "pred": p, "pred_wrong_study": w,
                                     "refs": r, "seconds": s}) + "\n")
 
-    summary["peak_gpu_mem_GiB"] = torch.cuda.max_memory_allocated() / 2**30
+    if device.type == "cuda":
+        summary["peak_gpu_mem_GiB"] = torch.cuda.max_memory_allocated() / 2**30
+    elif device.type == "mps":
+        summary["peak_gpu_mem_GiB"] = torch.mps.driver_allocated_memory() / 2**30
     with open(os.path.join(args.out, "summary.json"), "w") as f:
         json.dump(summary, f, indent=2)
     print("DONE", json.dumps(summary), flush=True)

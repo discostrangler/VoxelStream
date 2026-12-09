@@ -167,7 +167,11 @@ def main():
             except Exception as e:  # noqa: BLE001 - every model failure is reported, the orchestrator decides
                 drafts, err = None, e
                 if "out of memory" in str(e).lower() and hasattr(model, "torch"):
-                    model.torch.cuda.empty_cache()
+                    t = model.torch
+                    if t.cuda.is_available():
+                        t.cuda.empty_cache()
+                    elif hasattr(t, "mps") and t.mps.is_available():
+                        t.mps.empty_cache()
             dt = time.time() - t0
             if err is None and args.blank_every:
                 for i in range(len(drafts)):

@@ -22,3 +22,6 @@ lake_app/
 demo/recorded_events*/
 demo/app_site/
 bench/out/app_test_*.serve.log
+.venv/
+.setup/
+demo/mac_live/

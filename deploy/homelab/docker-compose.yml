@@ -1,6 +1,7 @@
 # NeuroStream on the homelab: the CPU control plane in Docker.
 #   Kafka (KRaft) + the three Spark Structured Streaming jobs + retry relay + a dry-run worker.
-# The real MindLLM GPU worker is NOT part of this stack (needs ~13.5 GiB VRAM; this box has 6).
+# The real MindLLM GPU worker is NOT part of this stack (needs ~13.5 GiB VRAM; this box has 6);
+# it runs on the Mac over the tailnet — see deploy/mac/ (the Mac joins this same Kafka).
 #
 #   seed:    docker compose -f deploy/homelab/docker-compose.yml run --rm --no-deps worker python deploy/homelab/seed_demo_store.py
 #   build:   docker compose -f deploy/homelab/docker-compose.yml build
@@ -39,12 +40,12 @@ services:
     container_name: neurostream-kafka
     restart: unless-stopped
     ports:
-      - 127.0.0.1:29092:29092
+      - 100.114.195.10:29092:29092
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:29093,EXTERNAL://:29092
-      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://127.0.0.1:29092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://100.114.195.10:29092
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093

@@ -200,13 +200,15 @@ bench/          experiments: model_bench.py (parity, batching, quality), pipelin
 bench/out/      every result shown above: h100/ (model alone), pipeline_h100_v2/ (full pipeline), pipeline_h100_2gpu/ (two GPUs),
                 failure_tests/{original,fixed}/, spark_ceiling_*/ (Spark-only ceiling), logs
 demo/           presentation site (demo/site/index.html) and the scripts that record and export a run
+deploy/         homelab Docker stack (CPU control plane) and the Mac MPS worker (deploy/mac/)
 kafka/          single-node KRaft broker: config, start/stop, topic creation
 spark/          Spark + Delta smoke check
 scripts/        offline model smoke test (20 trials × 4 tasks)
 hpc/jobs/       the official-evaluation go/no-go on Torch (METEOR/SPICE recipe)
 docs/           RESULTS.md, plan, HPC runbook
 envs/           the two conda environments
-MindLLM/        upstream MindLLM (git submodule); patches/ adds generate_batched and the optional memory knobs
+MindLLM/        upstream MindLLM (git submodule); patches/ adds generate_batched, the optional memory
+                knobs and MPS (Apple Silicon) support used by the Mac worker
 ```
 
 ## 5. Running it
@@ -217,11 +219,13 @@ Requirements: a SLURM cluster with one GPU (≥ 24 GB), Java 21, and two conda e
 - `mindllm`: torch 2.2.2, the MindLLM requirements, `confluent-kafka`;
 - `neurostream-spark`: Spark 4.0.1, `delta-spark` 4.0.0, `deltalake`, `confluent-kafka`.
 
-Get the code with MindLLM and our two patches (batched generation; optional memory knobs):
+Get the code with MindLLM and our three patches (batched generation; optional memory knobs; MPS/Apple
+Silicon support for the Mac worker):
 
 ```bash
 git clone --recursive git@github.com:discostrangler/NeuroStream.git && cd NeuroStream
-git -C MindLLM apply ../patches/mindllm-generate_batched.patch ../patches/mindllm-memory-knobs.patch
+git -C MindLLM apply ../patches/mindllm-generate_batched.patch ../patches/mindllm-memory-knobs.patch \
+                     ../patches/mindllm-mps.patch
 ```
 
 Kafka 4.1 goes in `tools/kafka/`. Data: the MindLLM checkpoint, Vicuna-7B, and the NSD files from

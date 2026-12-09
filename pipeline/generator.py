@@ -166,6 +166,9 @@ class Model:
     def _cache(self):
         if not self.kv:
             return None
+        if self.device.type != "cuda":
+            print(f"[generator] NS_KV_CACHE is CUDA-only; using transformers' own cache on {self.device}", flush=True)
+            return None
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from kvquant import make_cache
         cfg = self.model.lm.config
@@ -185,6 +188,8 @@ class Model:
                 out[i] = t.strip()
         if self.device.type == "cuda":
             self.torch.cuda.synchronize()
+        elif self.device.type == "mps":
+            self.torch.mps.synchronize()
         return out
 
 
@@ -293,7 +298,11 @@ def main():
             except Exception as e:  # noqa: BLE001 - any model failure is retried, then dead-lettered
                 drafts, err = None, f"{type(e).__name__}: {e}"
                 if "out of memory" in str(e).lower() and hasattr(model, "torch"):
-                    model.torch.cuda.empty_cache()
+                    t = model.torch
+                    if t.cuda.is_available():
+                        t.cuda.empty_cache()
+                    elif hasattr(t, "mps") and t.mps.is_available():
+                        t.mps.empty_cache()
             end = time.time()
             for i, (req, _) in enumerate(work):
                 if err is None:
