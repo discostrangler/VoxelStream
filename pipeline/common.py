@@ -7,8 +7,8 @@ STORE = f"{ROOT}/store"                       # shared scan storage (pilot: loca
 SCANS = f"{STORE}/scans"                      # scans/subject_{s}/{split}.npy  (float32, one row per trial)
 MANIFEST = f"{STORE}/manifest.parquet"        # one row per scan: subject, split, sample, row, n_voxels, sha256, ...
 ITEMS = f"{STORE}/items.parquet"              # one row per servable request item: subject, split, sample, task, chat_idx
-REFERENCES = f"{STORE}/references.parquet"
-PROMPTS = f"{STORE}/prompts.pkl"                # (task, ikey, chat_idx) -> MindLLM chat record, built by bench/build_prompts.py    # answers, used only for grading, never given to the model
+REFERENCES = f"{STORE}/references.parquet"    # answers, used only for grading, never given to the model
+PROMPTS = f"{STORE}/prompts.pkl"                # (task, ikey, chat_idx) -> MindLLM chat record, built by bench/build_prompts.py
 LAKE = f"{ROOT}/lake"                         # Delta tables + Spark checkpoints
 BOOTSTRAP_FILE = f"{ROOT}/kafka/bootstrap.txt"
 

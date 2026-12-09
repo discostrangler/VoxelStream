@@ -1,0 +1,79 @@
+From e6fea641c964b18c598e843eddc7c71a5a78b1c0 Mon Sep 17 00:00:00 2001
+From: NeuroStream team <neurostream@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 00:43:38 -0500
+Subject: [PATCH] generate_batched: optional encoder chunking, last-position
+ prefill logits, external KV cache
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/models/mindllm.py | 42 ++++++++++++++++++++++++++++++++++++------
+ 1 file changed, 36 insertions(+), 6 deletions(-)
+
+diff --git a/src/models/mindllm.py b/src/models/mindllm.py
+index 1c229ba..6b74240 100644
+--- a/src/models/mindllm.py
++++ b/src/models/mindllm.py
+@@ -194,14 +194,38 @@ class MindLLM(MetricsRegistered):
+         return generated_tokens
+ 
+     @torch.no_grad()
+-    def generate_batched(self, max_new_tokens=128, **batch):
++    def encode_fmri(self, encoder_chunk=None, **batch):
++        """forward(return_fmri_tokens=True), run on at most `encoder_chunk` samples at a time.
++        The encoder's attention builds a (B, 1024, n_voxels) fp32 weight (+ its softmax), ~8 GB at B=64,
++        which is the generation peak; chunking caps it without changing what each sample computes."""
++        B = batch["voxels"].size(0)
++        if not encoder_chunk or encoder_chunk >= B:
++            return self.forward(**batch, return_fmri_tokens=True)
++
++        def cut(x, i, j):
++            if isinstance(x, torch.Tensor) and x.dim() > 0 and x.size(0) == B:
++                return x[i:j]
++            if isinstance(x, (list, tuple)) and len(x) == B:
++                return type(x)(x[i:j])
++            if isinstance(x, dict):
++                return {k: cut(v, i, j) for k, v in x.items()}
++            return x
++        return torch.cat([self.forward(**cut(batch, i, i + encoder_chunk), return_fmri_tokens=True)
++                          for i in range(0, B, encoder_chunk)])
++
++    def generate_batched(self, max_new_tokens=128, kv_cache=None, encoder_chunk=None, last_logits=False, **batch):
+         """Same drafts as generate(), in ONE lm.generate call (NeuroStream batching experiment).
+ 
+         prepare_multimodal_inputs pads on the right (the Vicuna tokenizer does), but generation continues
+         from the last position of each row, so a right-padded row would continue from a pad. generate()
+         avoids this only at batch size 1. Here every row is re-packed left-padded first. The fMRI encoder
+-        needs one subject per batch (safe_get_source), so callers group requests by subject."""
+-        fmri_token_embeds = self.forward(**batch, return_fmri_tokens=True)
++        needs one subject per batch (safe_get_source), so callers group requests by subject.
++        kv_cache: an optional transformers Cache for this call (e.g. pipeline/kvquant.NestedKVCache).
++        encoder_chunk: run the fMRI encoder on this many samples at a time (memory; see encode_fmri).
++        last_logits: in the prefill, apply lm_head to the last position only. transformers 4.44's Llama has no
++        num_logits_to_keep, so the prefill otherwise makes [B, prompt_len, 32k] logits in fp32 (~2-3 GB at B=64),
++        of which greedy generate reads only [:, -1]."""
++        fmri_token_embeds = self.encode_fmri(encoder_chunk, **batch)
+         chat = batch["prompt"]
+         emb, mask, _, _, _ = self.prepare_multimodal_inputs(
+             chat["input_ids"], chat["attention_mask"], None, fmri_token_embeds
+@@ -213,9 +237,15 @@ class MindLLM(MetricsRegistered):
+         for i in range(emb.size(0)):
+             left_e[i, L - n[i]:] = emb[i, mask[i].bool()]
+             left_m[i, L - n[i]:] = 1
+-        toks = self.lm.generate(
+-            input_ids=None, inputs_embeds=left_e, attention_mask=left_m, max_new_tokens=max_new_tokens
+-        )
++        hook = self.lm.lm_head.register_forward_pre_hook(lambda m, a: (a[0][:, -1:],) + a[1:]) if last_logits else None
++        try:
++            toks = self.lm.generate(
++                input_ids=None, inputs_embeds=left_e, attention_mask=left_m, max_new_tokens=max_new_tokens,
++                **({"past_key_values": kv_cache} if kv_cache is not None else {}),
++            )
++        finally:
++            if hook is not None:
++                hook.remove()
+         return [t.tolist() for t in toks]
+ 
+     def training_step(self, batch, batch_idx):
+-- 
+2.52.0
+

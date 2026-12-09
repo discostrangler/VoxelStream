@@ -5,18 +5,18 @@ class Queue extends GlassPanel {
   get css() { return `
     .topics{display:grid;gap:10px}
     .topic{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--well);border-radius:16px;padding:10px 12px}
-    .name{font:600 14px "Inter Tight",sans-serif}
-    .name small{display:block;font:400 12px Inter,sans-serif;color:var(--ink2)}
+    .name{font:600 14px var(--display)}
+    .name small{display:block;font:400 12px var(--display);color:var(--ink2)}
     .lanes{display:grid;gap:5px}
     .lane{display:grid;grid-template-columns:2em minmax(0,1fr);gap:6px;align-items:center;font-size:12px;color:var(--ink2)}
     .dots{display:flex;flex-wrap:wrap;gap:4px;min-height:12px;align-items:center}
-    .dot{width:10px;height:10px;border-radius:50%;background:var(--coral);box-shadow:0 0 8px color-mix(in srgb,var(--coral) 60%,transparent)}
+    .dot{width:10px;height:10px;border-radius:50%;background:var(--coral);}
     .dot.you{background:var(--cyan);box-shadow:0 0 10px var(--cyan);width:12px;height:12px}
     .more{font-size:12px;color:var(--ink2)}
-    .off{font:600 20px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-    .off small{display:block;font:400 12px Inter,sans-serif;color:var(--ink2)}
+    .off{font:600 20px var(--display);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+    .off small{display:block;font:400 12px var(--display);color:var(--ink2)}
     .tail{margin-top:12px}
-    .tail h3{font:600 13px Inter,sans-serif;color:var(--ink2);margin:0 0 6px}
+    .tail h3{font:600 13px var(--display);color:var(--ink2);margin:0 0 6px}
     .log{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:13px}
     .log li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;padding:4px 10px;border-radius:10px;background:var(--well)}
     .log .tp{font-weight:600;white-space:nowrap}

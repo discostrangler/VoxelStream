@@ -24,13 +24,13 @@ class ReliabilityPage extends Page {
   get needs() { return ["lake", "demo"]; }
   get css() { return `
     .acct{display:flex;height:44px;border-radius:12px;overflow:hidden;gap:2px;margin:6px 0 8px}
-    .acct i{display:grid;place-items:center;color:#fff;font:600 13px Inter,sans-serif;font-style:normal;min-width:28px}
+    .acct i{display:grid;place-items:center;color:#fff;font:600 13px var(--display);font-style:normal;min-width:28px}
     .tests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
     .test h2{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
-    .verdict{font:600 13px Inter,sans-serif;padding:3px 12px;border-radius:999px;color:#fff;background:var(--good);white-space:nowrap}
+    .verdict{font:600 13px var(--display);padding:3px 12px;border-radius:6px;color:#fff;background:var(--good);white-space:nowrap}
     .verdict.f{background:var(--bad)}
-    .test .big{font:600 clamp(28px,3vw,38px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;margin:10px 0 2px}
-    .test .big span{font:400 14px Inter,sans-serif;color:var(--ink2);margin-left:8px}
+    .test .big{font:600 clamp(28px,3vw,38px)/1 var(--display);font-variant-numeric:tabular-nums;margin:10px 0 2px}
+    .test .big span{font:400 14px var(--display);color:var(--ink2);margin-left:8px}
     .test p{margin:8px 0 0;font-size:15px}.test p b{font-weight:600}
     details summary{cursor:pointer;color:var(--cyan);font-size:13px}
     details pre{margin-top:6px}

@@ -20,7 +20,7 @@ class ReportsPage extends Page {
     dl.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin:12px 0 0}
     dl.meta dt{color:var(--ink2)}dl.meta dd{margin:0;overflow-wrap:anywhere}
     .box{background:var(--well);border-radius:16px;padding:12px 14px;margin-bottom:10px}
-    .box h3{margin:0 0 4px;font-size:13px;color:var(--ink2);font-family:Inter,sans-serif}
+    .box h3{margin:0 0 4px;font-size:13px;color:var(--ink2);font-family:var(--display)}
     .box p{margin:0;font-size:16px}
     .box.draft p{font-style:italic;color:var(--ink2)}
     .box.key b{color:var(--good)}
@@ -31,7 +31,7 @@ class ReportsPage extends Page {
     .wf .r>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
     .wf small{display:block;color:var(--ink2)}
     .nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-    .nav a.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--well);border:1px solid var(--line);text-decoration:none;color:var(--ink);font:600 14px Inter,sans-serif}
+    .nav a.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;background:var(--well);border:1px solid var(--line);text-decoration:none;color:var(--ink);font:600 14px var(--display)}
     @media (max-width:900px){.det{grid-template-columns:minmax(0,1fr)}.wf .r{grid-template-columns:8em minmax(0,1fr) 4em}}
   `; }
   template() { return `<div id="view"></div>`; }

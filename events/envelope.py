@@ -19,6 +19,7 @@ Topics:
     draft.retry.30s     same, longer backoff
     study.state         compacted: latest lifecycle state per request_id (written by the orchestrator)
     study.dlq           events the orchestrator refused (bad envelope, illegal transition) + dead studies
+Reviewers (events/review.py) publish their decisions to study.events like any other producer.
 """
 import hashlib
 import json
@@ -52,7 +53,16 @@ CATALOG = {
     "StudyDeadLettered":   ("orchestrator", {"stage": S, "reason": S}, {"detail": S}),
     "TransitionRejected":  ("orchestrator", {"rejected_event_id": S, "rejected_type": S, "from_state": S,
                                              "reason": S}, {}),
+    # human review (events/review.py): a flagged draft waits in NEEDS_REVIEW; a reviewer approves it, edits it,
+    # rejects it, or sends the study back to the GPU (also allowed for a dead study: redrive)
+    "ReviewRequested":     ("orchestrator", {"reason": S, "flags": A}, {"draft": S}),
+    "ReviewApproved":      ("reviewer", {"reviewer": S, "review_id": S}, {"note": S}),
+    "ReviewEdited":        ("reviewer", {"reviewer": S, "review_id": S, "draft": S}, {"note": S}),
+    "ReviewRejected":      ("reviewer", {"reviewer": S, "review_id": S, "reason": S}, {"note": S}),
+    "StudyRequeued":       ("reviewer", {"reviewer": S, "review_id": S}, {"note": S}),
 }
+REVIEW_ACTIONS = ("ReviewApproved", "ReviewEdited", "ReviewRejected", "StudyRequeued")
+MAX_REQUEUES = 3
 ENVELOPE = {"event_id": S, "type": S, "schema_version": I, "request_id": S, "attempt": I, "producer": S, "ts": N}
 PY = {S: str, I: int, N: (int, float), B: bool, O: dict, A: list}
 

@@ -1,0 +1,75 @@
+{
+ "label": "expandable",
+ "alloc_conf": "expandable_segments:True",
+ "gpu": "NVIDIA L40S",
+ "cap_gib": 24,
+ "runs": {
+  "fp": [
+   {
+    "batch": 64,
+    "ok": true,
+    "drafts_per_s": 29.39,
+    "peak_allocated_gib": 19.89,
+    "peak_reserved_gib": 20.56
+   },
+   {
+    "batch": 80,
+    "ok": true,
+    "drafts_per_s": 33.64,
+    "peak_allocated_gib": 21.54,
+    "peak_reserved_gib": 22.05
+   },
+   {
+    "batch": 96,
+    "ok": true,
+    "drafts_per_s": 33.3,
+    "peak_allocated_gib": 23.18,
+    "peak_reserved_gib": 23.81
+   },
+   {
+    "batch": 112,
+    "ok": false,
+    "error": "CUDA out of memory. Tried to allocate 404.00 MiB. GPU 0 has a total capacity of 44.42 GiB of which 20.13 GiB is free. Including non-PyTorch memory, this process has 24.28 GiB memory in use. Of the allocated memory 23.56 GiB is allocated by PyTorch, and 221.63 MiB is reserved by PyTorch but unallocat",
+    "peak_allocated_gib": 23.66,
+    "peak_reserved_gib": 23.84
+   }
+  ],
+  "nested4": [
+   {
+    "batch": 64,
+    "ok": true,
+    "drafts_per_s": 15.08,
+    "peak_allocated_gib": 18.44,
+    "peak_reserved_gib": 20.06
+   },
+   {
+    "batch": 80,
+    "ok": true,
+    "drafts_per_s": 14.54,
+    "peak_allocated_gib": 19.72,
+    "peak_reserved_gib": 21.68
+   },
+   {
+    "batch": 96,
+    "ok": true,
+    "drafts_per_s": 13.58,
+    "peak_allocated_gib": 21.01,
+    "peak_reserved_gib": 23.6
+   },
+   {
+    "batch": 112,
+    "ok": true,
+    "drafts_per_s": 13.32,
+    "peak_allocated_gib": 22.3,
+    "peak_reserved_gib": 23.91
+   },
+   {
+    "batch": 128,
+    "ok": false,
+    "error": "CUDA out of memory. Tried to allocate 460.00 MiB. GPU 0 has a total capacity of 44.42 GiB of which 20.23 GiB is free. Including non-PyTorch memory, this process has 24.18 GiB memory in use. Of the allocated memory 23.12 GiB is allocated by PyTorch, and 566.25 MiB is reserved by PyTorch but unallocat",
+    "peak_allocated_gib": 23.33,
+    "peak_reserved_gib": 23.93
+   }
+  ]
+ }
+}

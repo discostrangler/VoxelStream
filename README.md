@@ -190,11 +190,13 @@ The final code is the team's streaming pipeline plus these fixes (each with a te
 
 ```text
 events/         the event-driven pipeline: envelope + schemas, validator, orchestrator, state machine,
-                retry relay, GPU worker, lake writer, accounting, failure tests (+ tests/)
+                retry relay, GPU worker, lake writer, accounting, failure tests (+ tests/); human review
+                (review.py) and the review app (review_app.py, serve.py)
 pipeline/       shared pieces (Kafka config, scan store, MindLLM loader + batching, replay) and the
                 first-generation queue pipeline the demo recording uses
 bench/          experiments: model_bench.py (parity, batching, quality), pipeline_bench.py (capacity,
-                load, bursts, parity), plots.py, sbatch files
+                load, bursts, parity), plots.py, generation memory benches (kvquant_*, encoder_chunk_gpu,
+                last_logits_gpu, alloc_gpu), sbatch files
 bench/out/      every result shown above: h100/ (model alone), pipeline_h100_v2/ (full pipeline), pipeline_h100_2gpu/ (two GPUs),
                 failure_tests/{original,fixed}/, spark_ceiling_*/ (Spark-only ceiling), logs
 demo/           presentation site (demo/site/index.html) and the scripts that record and export a run
@@ -204,7 +206,7 @@ scripts/        offline model smoke test (20 trials × 4 tasks)
 hpc/jobs/       the official-evaluation go/no-go on Torch (METEOR/SPICE recipe)
 docs/           RESULTS.md, plan, HPC runbook
 envs/           the two conda environments
-MindLLM/        upstream MindLLM (git submodule); patches/ adds generate_batched to it
+MindLLM/        upstream MindLLM (git submodule); patches/ adds generate_batched and the optional memory knobs
 ```
 
 ## 5. Running it
@@ -215,11 +217,11 @@ Requirements: a SLURM cluster with one GPU (≥ 24 GB), Java 21, and two conda e
 - `mindllm`: torch 2.2.2, the MindLLM requirements, `confluent-kafka`;
 - `neurostream-spark`: Spark 4.0.1, `delta-spark` 4.0.0, `deltalake`, `confluent-kafka`.
 
-Get the code with MindLLM and our batching patch:
+Get the code with MindLLM and our two patches (batched generation; optional memory knobs):
 
 ```bash
 git clone --recursive git@github.com:discostrangler/NeuroStream.git && cd NeuroStream
-git -C MindLLM apply ../patches/mindllm-generate_batched.patch
+git -C MindLLM apply ../patches/mindllm-generate_batched.patch ../patches/mindllm-memory-knobs.patch
 ```
 
 Kafka 4.1 goes in `tools/kafka/`. Data: the MindLLM checkpoint, Vicuna-7B, and the NSD files from
@@ -258,6 +260,15 @@ $PY_GEN bench/plots.py --model bench/out/h100 --pipeline bench/out/pipeline_h100
 # demo: record a run with the real model and export it for the site, then serve the site
 sbatch --gres=gpu:1 demo/run_record.sbatch
 python -m http.server -d demo/site 8000         # http://localhost:8000
+
+# human review: the review workflow with the real model (simulated reviewer), and the review app
+sbatch --gres=gpu:1 events/run_record_demo.sbatch --review --out demo/recorded_events_review
+sbatch events/run_app_test.sbatch               # CPU: the app against a dry-run stack, end-to-end checks
+sbatch hpc/run_review_app.sbatch                # GPU: serve the app with real MindLLM; link + ssh tunnel in the log
+
+# generation memory benches (docs/RESULTS.md §6; KV cache needs HIQ_SERVE)
+sbatch bench/run_encoder_chunk_gpu.sbatch; sbatch bench/run_last_logits_gpu.sbatch
+sbatch bench/run_alloc_gpu.sbatch; sbatch bench/run_kvquant_gpu.sbatch
 ```
 
 ## 6. Limitations
@@ -276,7 +287,7 @@ python -m http.server -d demo/site 8000         # http://localhost:8000
 
 | | |
 |---|---|
-| Shashwat Saket | streaming pipeline: Kafka/Spark event model, validator, orchestrator, workers, lake, failure tests, demo site |
+| Shashwat Saket | streaming pipeline: Kafka/Spark event model, validator, orchestrator, workers, lake, failure tests, demo site; human review stage and review app; generation memory experiments (KV-cache quantization, encoder chunking, last-position logits) |
 | Anushk Pandey | project plan, HPC runbook, dataset audit, official-evaluation go/no-go incl. METEOR/SPICE on the cluster, architecture |
 | Akshat Mishra | pipeline fixes, batched generation, real-model integration, benchmarks and results, final repository |
 | Dipesh Kumar | |

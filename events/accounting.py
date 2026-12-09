@@ -1,7 +1,10 @@
 """Accounting for the event-driven pipeline, from the Delta read models (no Spark needed).
 
 For the requests in the replay log(s):
-    outcome          COMPLETED -> report, DEAD -> dead:<reason>, anything else -> UNACCOUNTED (= silence)
+    outcome          COMPLETED -> report, DEAD -> dead:<reason>, NEEDS_REVIEW -> review_pending (waiting for a human),
+                     anything else -> UNACCOUNTED (= silence)
+    review           reviews requested / decided, reports by review (auto, approved, edited); every flagged draft
+                     that reached reports must have been approved or edited, and an edited report must hold the edit
     duplicates       report rows per request (must be 1)
     wasted_gpu       DraftGenerated events beyond the first per request (re-done GPU work)
     skipped_jobs     DraftSkipped events (duplicate jobs the idempotency check caught)
@@ -9,7 +12,9 @@ For the requests in the replay log(s):
     rejected         TransitionRejected events by reason, and rows in the dlq table
     causation        events whose causation_id points at an event that does not exist (must be 0)
     latency          upload -> stored, plus the time in each stage
-PASS = no UNACCOUNTED, no duplicate report, no broken causation link, no study split across partitions.
+PASS = no UNACCOUNTED, no duplicate report, no broken causation link, no study split across partitions,
+                       no report row for a study the orchestrator never accepted (forged or refused drafts),
+                       no flagged draft stored without a reviewer's decision, no edited report without the edit.
 
     python events/accounting.py --log runs/x/replay.jsonl [--wait 150] [--out acc.json]
 """
@@ -38,6 +43,37 @@ def q(s):
     return {k: round(float(s.quantile(v)), 3) for k, v in (("p50", .5), ("p95", .95), ("max", 1.0))} if len(s) else None
 
 
+def review_summary(ev, rep, ids):
+    """Review workflow checks, from the events table and the reports table."""
+    rv = ev[ev.type.isin(["ReviewRequested", "ReviewApproved", "ReviewEdited", "ReviewRejected", "StudyRequeued"])] if len(ev) else ev
+    out = {"requested": 0, "decisions": {}, "flags": {}, "reports_by_review": {}, "unreviewed_flagged_reports": 0,
+           "edited_reports_without_edit": 0, "requeued_then_completed": 0}
+    rm = rep[rep.request_id.isin(ids)] if len(rep) else rep
+    if len(rm) and "review" in rm:
+        out["reports_by_review"] = rm.review.fillna("auto").value_counts().to_dict()
+    if not len(rv):
+        return out
+    rv = rv[rv.request_id.isin(ids)]
+    out["requested"] = int((rv.type == "ReviewRequested").sum())
+    out["decisions"] = rv[rv.type != "ReviewRequested"].type.value_counts().to_dict()
+    pl = rv.payload.map(json.loads)
+    flags = pd.Series([f for p, t in zip(pl, rv.type) if t == "ReviewRequested" for f in p.get("flags", [])])
+    out["flags"] = flags.value_counts().to_dict() if len(flags) else {}
+    key = lambda df: set(zip(df.request_id, df.attempt.astype(int)))  # noqa: E731
+    asked = key(rv[rv.type == "ReviewRequested"])
+    decided = key(rv[rv.type.isin(["ReviewApproved", "ReviewEdited"])])
+    if len(rm):
+        stored = set(zip(rm.request_id, rm.attempt.astype(int)))
+        out["unreviewed_flagged_reports"] = len((stored & asked) - decided)
+        edits = rv[rv.type == "ReviewEdited"].assign(text=pl[rv.type == "ReviewEdited"].map(lambda p: p["draft"]))
+        last = edits.sort_values("ts").groupby(["request_id", "attempt"]).text.last()
+        rmi = rm.set_index(["request_id", "attempt"])
+        out["edited_reports_without_edit"] = int(sum(1 for k, t in last.items() if k in rmi.index and rmi.loc[[k]].draft.iloc[0] != t))
+        req = set(rv[rv.type == "StudyRequeued"].request_id)
+        out["requeued_then_completed"] = int(rm.request_id.isin(req).sum())
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--log", nargs="+", required=True)
@@ -51,7 +87,7 @@ def main():
     while True:
         status = table("study_status")
         st = status[status.request_id.isin(ids)] if len(status) else status
-        done = st[st.state.isin(["COMPLETED", "DEAD"])] if len(st) else st
+        done = st[st.state.isin(["COMPLETED", "DEAD", "NEEDS_REVIEW"])] if len(st) else st
         if len(done) == len(ids) or time.time() > deadline:
             break
         time.sleep(5)
@@ -67,6 +103,8 @@ def main():
             return "report"
         if s == "DEAD":
             return "dead:" + (dl.reason.get(rid) if len(dl) and rid in dl.index else "?")
+        if s == "NEEDS_REVIEW":
+            return "review_pending"
         return "UNACCOUNTED" if s is None else f"UNACCOUNTED:{s}"
 
     sent["outcome"] = sent.request_id.map(outcome)
@@ -96,12 +134,17 @@ def main():
         "dlq_rows": int(len(dlq)), "events_total": int(len(ev)), "events_by_type": ev.type.value_counts().to_dict() if len(ev) else {},
         "broken_causation_links": int(len(broken)),
         # one study's events must share a partition, or the orchestrator can apply them out of order
+        "foreign_report_rows": int((~rep.request_id.isin(set(status.request_id) if len(status) else set())).sum()) if len(rep) else 0,
+        "parked_drafts": int(len(table("pending_drafts"))),
         "studies_split_across_partitions": int((mine.groupby("request_id").partition.nunique() > 1).sum()) if len(mine) else 0,
         "latency_s": {"upload_to_stored": q(sto - up), "upload_to_validated": q(va - up), "validated_to_started": q(sta - va),
                       "started_to_generated": q(ge - sta), "generated_to_stored": q(sto - ge)},
     }
+    summary["review"] = review_summary(ev, rep, ids)
     summary["PASS"] = (not any(o.startswith("UNACCOUNTED") for o in summary["outcomes"]) and summary["duplicate_report_rows"] == 0
-                       and summary["broken_causation_links"] == 0 and summary["studies_split_across_partitions"] == 0)
+                       and summary["broken_causation_links"] == 0 and summary["studies_split_across_partitions"] == 0
+                       and summary["foreign_report_rows"] == 0 and summary["review"]["unreviewed_flagged_reports"] == 0
+                       and summary["review"]["edited_reports_without_edit"] == 0)
     print(json.dumps(summary, indent=2, default=str))
     if args.out:
         json.dump(summary, open(args.out, "w"), indent=2, default=str)

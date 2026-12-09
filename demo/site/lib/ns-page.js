@@ -23,42 +23,42 @@ export const PAGE_CSS = `
 :host{display:block;height:auto}
 .wrap{display:grid;gap:22px}
 .panel{height:auto}
-.head h1{font:700 clamp(30px,4vw,44px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.head h1{font:800 clamp(30px,4vw,44px)/1.05 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
 .head p{margin:8px 0 0;color:var(--ink2);max-width:72ch;font-size:16px}
 .head p b{color:var(--ink);font-weight:600}
 .grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
 .grid2.even{grid-template-columns:repeat(2,minmax(0,1fr))}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.kpi{background:var(--well);border-radius:18px;padding:12px 14px}
-.kpi b{display:block;font:600 clamp(22px,2.4vw,30px)/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.kpi{background:var(--well);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:inset 0 1px 0 var(--glass-rim)}
+.kpi b{display:block;font:800 clamp(22px,2.4vw,30px)/1.1 var(--display);font-variant-numeric:tabular-nums}
 .kpi span{font-size:13px;color:var(--ink2)}
-h3{font:600 15px "Inter Tight",sans-serif;margin:16px 0 8px}
-.tbl{overflow-x:auto;border-radius:16px;background:var(--well)}
+h3{font:700 15px var(--display);margin:16px 0 8px}
+.tbl{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:var(--well)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
 th{color:var(--ink2);font-weight:600;font-size:13px;white-space:nowrap}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 code,.mono{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
-pre{margin:0;padding:12px 14px;border-radius:14px;background:var(--well);overflow:auto;max-height:340px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{margin:0;padding:12px 14px;border-radius:12px;background:var(--well);overflow:auto;max-height:340px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 a{color:var(--cyan)}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .ctl label{font-size:13px;color:var(--ink2)}
-select,input[type=search]{font:500 16px Inter,sans-serif;color:var(--ink);background:var(--well);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px}
+select,input[type=search]{font:500 16px var(--display);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px}
 input[type=search]{flex:1 1 220px}
-button.pill{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--well);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+button.pill{font:600 14px var(--display);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
 button.pill:disabled{opacity:.4;cursor:default}
-button.pill[aria-pressed=true]{background:var(--cyan);color:#fff;border-color:transparent}
+button.pill[aria-pressed=true]{background:var(--ink);color:var(--env);border-color:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin:0 0 6px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 .chart{position:relative;height:260px}
 .chart>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.chart text{fill:var(--ink2);font:12px Inter,sans-serif}
+.chart text{fill:var(--ink2);font:12px var(--display)}
 .chart .lbl{fill:var(--ink);font-weight:600}
 .chart .grid{stroke:var(--line)}
 .chart .x{stroke:var(--ink2);stroke-opacity:.5}
-.tip{position:absolute;z-index:5;pointer-events:none;background:var(--tipbg);color:var(--ink);border:1px solid var(--glass-edge);border-radius:12px;padding:8px 10px;font-size:13px;min-width:140px;box-shadow:0 12px 30px -12px var(--shadow);display:none;white-space:nowrap}
+.tip{position:absolute;z-index:5;pointer-events:none;background:var(--tipbg);color:var(--ink);border:1px solid var(--glass-edge);border-radius:8px;padding:8px 10px;font-size:13px;min-width:140px;box-shadow:0 6px 18px -8px rgba(0,0,0,.25);display:none;white-space:nowrap}
 .tip b{font-weight:600}
 .tip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
@@ -115,6 +115,7 @@ export function lineChart(host, {series, xFmt = (x) => x, yName = "", xName = ""
   const xs = series[0].pts.map((p) => p[0]);
   const draw = () => {
     const W = host.clientWidth, H = host.clientHeight, narrow = W < 520;
+    if (W < 60 || H < 60) return;
     const L = 40, R = narrow ? 12 : 96, T = 10, B = 30, iw = W - L - R, ih = H - T - B;
     const xmax = xs[xs.length - 1] || 1, ymax = Math.max(1, ...series.flatMap((s) => s.pts.map((p) => p[1])));
     const yt = ticks(ymax), top = yt[yt.length - 1];
@@ -155,6 +156,7 @@ export function barChart(host, {cats, rows, onPick}) {
   const svg = host.querySelector("svg"), tip = host.querySelector(".tip");
   const draw = () => {
     const W = host.clientWidth, H = host.clientHeight, narrow = W < 520;
+    if (W < 60 || H < 60) return;
     const L = 40, R = 8, T = 10, B = 30, iw = W - L - R, ih = H - T - B;
     const ymax = Math.max(1, ...rows.map((r) => cats.reduce((s, c) => s + (r[c.key] || 0), 0)));
     const yt = ticks(ymax), top = yt[yt.length - 1], bw = iw / rows.length, w = Math.max(3, Math.min(36, bw * 0.7));

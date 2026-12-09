@@ -9,13 +9,13 @@ class LakePage extends Page {
     .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
     .tcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
     .tcard{all:unset;cursor:pointer;background:var(--well);border-radius:18px;padding:12px 14px;border:2px solid transparent;font-size:13px;color:var(--ink2)}
-    .tcard b{display:block;font:600 16px "Inter Tight",sans-serif;color:var(--ink);margin-bottom:4px}
+    .tcard b{display:block;font:600 16px var(--display);color:var(--ink);margin-bottom:4px}
     .tcard em{font-style:normal;display:block;margin-top:8px;color:var(--ink);font-variant-numeric:tabular-nums}
     .tcard[aria-pressed=true]{border-color:var(--cyan)}
     .tcard:focus-visible{outline:2px solid var(--cyan)}
     .lanes{position:relative;height:250px}
     .lanes>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-    .lanes text{fill:var(--ink2);font:12px Inter,sans-serif}.lanes .ln{fill:var(--ink);font-weight:600}
+    .lanes text{fill:var(--ink2);font:12px var(--display)}.lanes .ln{fill:var(--ink);font-weight:600}
     .lanes .dot{cursor:pointer;stroke:var(--env);stroke-width:2}
     .lanes .dot.sel{stroke:var(--ink);stroke-width:2.5}
     tr.sel td{background:color-mix(in srgb,var(--cyan) 16%,transparent)}
@@ -65,6 +65,7 @@ class LakePage extends Page {
   drawLanes() {
     const host = this.$("#lanes"), tip = this.$("#ltip"); if (!host) return;
     const W = host.clientWidth, H = host.clientHeight, narrow = W < 520, Lp = narrow ? 8 : 130, R = 16, T = 12, B = 30;
+    if (W < 60 || H < 40) return;
     const all = this.tables.flatMap((t) => t.history.map((h) => rel(h.ts)));
     const x0 = Math.floor(Math.min(...all) / 10) * 10, x1 = Math.ceil(Math.max(...all) / 10) * 10;
     const X = (x) => Lp + (x - x0) / (x1 - x0) * (W - Lp - R), lh = (H - T - B) / 4;

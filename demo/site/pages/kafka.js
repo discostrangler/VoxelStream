@@ -8,8 +8,8 @@ class KafkaPage extends Page {
   get needs() { return ["kafka", "lake"]; }
   get css() { return `
     .tapes{display:grid;gap:14px}
-    .topic h4{margin:0 0 6px;font:600 14px "Inter Tight",sans-serif;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-    .topic h4 span{font:400 13px Inter,sans-serif;color:var(--ink2)}
+    .topic h4{margin:0 0 6px;font:600 14px var(--display);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+    .topic h4 span{font:400 13px var(--display);color:var(--ink2)}
     .lane{display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.2em;gap:8px;align-items:center;margin:3px 0}
     .lane>span{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}.lane>span:last-child{text-align:right}
     .tape{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;height:22px}

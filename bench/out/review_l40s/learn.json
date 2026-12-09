@@ -1,0 +1,38 @@
+{
+ "reviews": 112,
+ "requested": 56,
+ "per_flag": {
+  "audit_sample": {
+   "n": 53,
+   "decided": 53,
+   "ReviewApproved": 29,
+   "ReviewEdited": 22,
+   "ReviewRejected": 2,
+   "approve_rate": 0.547,
+   "median_wait_s": 46.2
+  },
+  "empty_draft": {
+   "n": 3,
+   "decided": 3,
+   "StudyRequeued": 3,
+   "approve_rate": 0.0,
+   "median_wait_s": 43.8
+  }
+ },
+ "policy_now": {
+  "sample_pct": 15.0,
+  "flag_after_retry": false,
+  "auto_approve": []
+ },
+ "policy_suggested": {
+  "sample_pct": 30.0,
+  "flag_after_retry": false,
+  "auto_approve": []
+ },
+ "sample_pct_change": "45% of audited drafts were changed or refused: audit more",
+ "feedback_rows": {
+  "edited": 22,
+  "approved": 29,
+  "path": "<repo>/lake_events/feedback/reviewed_drafts.parquet"
+ }
+}

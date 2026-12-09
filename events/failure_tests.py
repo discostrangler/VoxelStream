@@ -7,6 +7,9 @@ Same four faults as Phase 0, plus two that only make sense with an orchestrator:
     validator_restart      the Spark validator is killed and restarted (re-emits events it already wrote)
     orchestrator_restart   the Spark orchestrator is killed and restarted (state comes back from its checkpoint)
     illegal_events         forged / broken events injected into study.events while traffic flows
+    review                 human review: 15% audit sample + empty drafts (a broken worker) go to NEEDS_REVIEW; a
+                           scan outage long enough to exhaust retries kills studies; a simulated reviewer
+                           (events/review.py bot) approves, edits, rejects and requeues, incl. redriving the dead
 Each run: fresh broker + lake, all services, 300 requests at 6/s with a few faulty uploads, then
 events/accounting.py. Results in runs/events_<name>_<time>/result.json.
 
@@ -135,12 +138,36 @@ def sc_illegal_events(r):
     return acc, {"forged": forged, "forged_events_refused": ok}
 
 
+def sc_review(r):
+    r.worker("gen0"); r.worker("gen1", "--blank-every", "25"); r.replay()
+    try:  # 50 s outage: attempt 0, the 5 s retry and the 30 s retry all miss the file -> dead, too_many_retries
+        time.sleep(10); os.rename(F0.SCAN, F0.SCAN_AWAY); gone = time.time(); time.sleep(50)
+    finally:
+        F0.restore_scan()
+    back = time.time()
+    r.start("reviewer", [PY_SPARK, "events/review.py", "bot", "--idle", "45", "--delay", "0.5"])
+    r.procs["replay"].wait()
+    r.procs["reviewer"].wait()
+    acc = r.accounting()
+    subprocess.run([PY_SPARK, "events/review.py", "learn", "--min-n", "5"], cwd=ROOT, env=dict(os.environ, NS_LAKE=LAKE),
+                   stdout=open(f"{r.dir}/learn.json", "w"), stderr=subprocess.STDOUT)
+    rv = acc.get("review", {})
+    d = rv.get("decisions", {})
+    checks = {"flagged": rv.get("requested", 0) > 0, "all_decided": "review_pending" not in acc.get("outcomes", {}),
+              "approved": d.get("ReviewApproved", 0) > 0, "edited": d.get("ReviewEdited", 0) > 0,
+              "rejected": d.get("ReviewRejected", 0) > 0, "requeued": d.get("StudyRequeued", 0) > 0,
+              "redriven_completed": rv.get("requeued_then_completed", 0) > 0,
+              "empty_drafts_flagged": rv.get("flags", {}).get("empty_draft", 0) > 0}
+    return acc, {"scan_removed_for_s": round(back - gone, 1), "review_checks": checks, "review_ok": all(checks.values())}
+
+
 SCENARIOS = {"worker_kill": sc_worker_kill, "crash_after_publish": sc_crash_after_publish, "scan_removed": sc_scan_removed,
              "validator_restart": sc_validator_restart, "orchestrator_restart": sc_orchestrator_restart,
-             "illegal_events": sc_illegal_events}
+             "illegal_events": sc_illegal_events, "review": sc_review}
+ENV = {"review": {"NS_REVIEW_SAMPLE_PCT": "15"}}  # set before the services start (the orchestrator reads it once)
 KEEP = ["sent_by_kind", "outcomes", "report_rows", "duplicate_report_rows", "wasted_gpu_generations", "draft_skipped_events",
         "draft_failed_events", "retries_scheduled", "completed_after_retry", "benign_repeats", "transition_rejected",
-        "dlq_rows", "broken_causation_links", "studies_split_across_partitions", "latency_s", "PASS"]
+        "dlq_rows", "broken_causation_links", "studies_split_across_partitions", "foreign_report_rows", "parked_drafts", "review", "latency_s", "PASS"]
 
 
 def main():
@@ -150,15 +177,24 @@ def main():
     for name in names:
         r = Run(name)
         print(f"== {name}  ({r.dir})", flush=True)
+        saved = {k: os.environ.get(k) for k in ENV.get(name, {})}
+        os.environ.update(ENV.get(name, {}))
         try:
             r.fresh_infra(); r.services()
             acc, extra = SCENARIOS[name](r)
             results[name] = {**{k: acc.get(k) for k in KEEP}, **extra}
             if name == "illegal_events":
                 results[name]["PASS"] = bool(acc.get("PASS") and extra["forged_events_refused"])
+            if name == "review":
+                results[name]["PASS"] = bool(acc.get("PASS") and extra["review_ok"])
         except Exception as e:  # noqa: BLE001
             results[name] = {"PASS": False, "error": f"{type(e).__name__}: {e}"}
         finally:
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
             F0.restore_scan()
             r.stop_all()
             if os.path.isdir(LAKE):  # keep this run's tables: the next scenario wipes the shared lake

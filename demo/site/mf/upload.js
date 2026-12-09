@@ -5,14 +5,14 @@ const SHORT = {"coco-caption": "Scene", "coco-caption-previous": "Previous scene
 class Upload extends GlassPanel {
   get css() { return `
     label{font-size:13px;color:var(--ink2);display:block;margin-bottom:4px}
-    select{width:100%;font:500 16px Inter,sans-serif;color:var(--ink);background:var(--well);border:1px solid var(--line);border-radius:14px;min-height:44px;padding:0 12px}
+    select{width:100%;font:500 16px var(--display);color:var(--ink);background:var(--well);border:1px solid var(--line);border-radius:14px;min-height:44px;padding:0 12px}
     .meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:13px;margin:10px 0}
     .meta dt{color:var(--ink2)} .meta dd{margin:0;overflow-wrap:anywhere}
     .q{font-size:13px;background:var(--well);border-radius:12px;padding:8px 10px;margin:0 0 10px;white-space:pre-line}
     .faults{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;border:0;padding:0}
-    .faults label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--ink);background:var(--well);border-radius:999px;padding:0 12px;min-height:36px;cursor:pointer}
+    .faults label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--ink);background:var(--well);border-radius:6px;padding:0 12px;min-height:36px;cursor:pointer}
     .faults input{accent-color:var(--coral);margin:0}
-    button{font:600 15px Inter,sans-serif;width:100%;min-height:46px;border:0;border-radius:999px;background:var(--coral);color:#fff;cursor:pointer}
+    button{font:600 15px var(--display);width:100%;min-height:46px;border:0;border-radius:6px;background:var(--ink);color:var(--env);cursor:pointer}
     button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
     .latest{margin-top:10px;font-size:13px;color:var(--ink2)}
     .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:4px}

@@ -117,6 +117,137 @@ def test_envelope_check():
     assert E.event_id("r", "T", 0) == E.event_id("r", "T", 0) != E.event_id("r", "T", 1)
 
 
+# ---- human review ---------------------------------------------------------------------------------
+AUDIT = {"sample_pct": 100.0, "flag_after_retry": False, "auto_approve": []}
+
+
+def review(t, attempt=0, rid_="rv1", **p):
+    payload = {"reviewer": "dr-a", "review_id": rid_, **p}
+    return ev(t, payload, attempt=attempt, extra=rid_)
+
+
+def with_policy(pol, fn):
+    old = M.POLICY
+    M.POLICY = pol
+    try:
+        return fn()
+    finally:
+        M.POLICY = old
+
+
+def test_review_flags():
+    st = M.new_state("r1")
+    off = {"sample_pct": 0.0, "auto_approve": []}
+    assert M.review_flags(st, "A giraffe in a field.", 0, off) == []
+    assert M.review_flags(st, "   ", 0, off) == ["empty_draft"]
+    assert M.review_flags(st, "a a a a a a a a b", 0, off) == ["repetitive_draft"]
+    assert M.review_flags(st, "fine text", 0, AUDIT) == ["audit_sample"]
+    assert M.review_flags(st, "fine text", 0, {**AUDIT, "auto_approve": ["audit_sample"]}) == []
+    assert M.review_flags(st, "", 0, {**off, "auto_approve": ["empty_draft"]}) == ["empty_draft"]  # never auto
+    st["base"] = 0
+    assert M.review_flags(st, "fine", 1, {**off, "flag_after_retry": True}) == ["after_retry"]
+    # the audit sample is a fixed fraction of request ids
+    n = sum(bool(M.review_flags(M.new_state(f"q{i}"), "x", 0, {"sample_pct": 10.0})) for i in range(4000))
+    assert 300 < n < 500, n
+
+
+def test_flagged_draft_waits_for_review_then_approved():
+    def go():
+        st, outs = run([up, val, start0, gen0])
+        assert st["state"] == "NEEDS_REVIEW" and st["review"] == "pending" and st["review_flags"] == ["audit_sample"], st
+        rq = [e for _, _, e in outs if e.get("type") == "ReviewRequested"]
+        assert len(rq) == 1 and rq[0]["payload"]["draft"] == "x" and rq[0]["causation_id"] == gen0["event_id"]
+        early = ev("DraftStored", {"table": "reports", "delta_version": 1})
+        st2, o2 = run([up, val, start0, gen0, early])
+        assert st2["state"] == "NEEDS_REVIEW" and o2[-1][2]["rejection"]["payload"]["reason"] == "stored_while_needs_review"
+        ok = review("ReviewApproved")
+        st, outs = run([up, val, start0, gen0, ok, ok, stored])
+        assert st["state"] == "COMPLETED" and st["review"] == "approved" and st["n_benign_repeats"] == 1, st
+    with_policy(AUDIT, go)
+
+
+def test_edit_and_reject():
+    def go():
+        st, _ = run([up, val, start0, gen0, review("ReviewEdited", draft="A dog on a beach."), stored])
+        assert st["state"] == "COMPLETED" and st["review"] == "edited"
+        st, outs = run([up, val, start0, gen0, review("ReviewRejected", reason="wrong_scan")])
+        assert st["state"] == "DEAD" and st["review"] == "rejected"
+        dead = [e for tp, _, e in outs if tp == "study.events" and e["type"] == "StudyDeadLettered"][0]
+        assert dead["payload"]["stage"] == "review" and dead["payload"]["reason"] == "wrong_scan"
+    with_policy(AUDIT, go)
+
+
+def test_uploaded_scan_always_reviewed():
+    upl = ev("StudyUploaded", {**STUDY, "split": "upload", "sample": "up0123456789ab", "run_id": "app"})
+    st, outs = run([upl, val, start0, gen0])
+    assert st["state"] == "NEEDS_REVIEW" and st["review_flags"] == ["uploaded_scan"], st
+    pol = {"sample_pct": 0.0, "auto_approve": ["uploaded_scan"]}
+    assert M.review_flags(st, "fine", 0, pol) == ["uploaded_scan"]           # a learned policy cannot switch it off
+    assert M.review_flags(st, "fine", 0, {**pol, "review_uploads": False}) == []  # only the explicit setting can
+    st, _ = run([up, val, start0, gen0, stored])
+    assert st["state"] == "COMPLETED", st                                      # catalog studies unaffected
+
+
+def test_review_without_pending_review_is_refused():
+    st, outs = run([up, val, start0, gen0, review("ReviewApproved")])  # default policy: nothing flagged
+    assert st["state"] == "GENERATED" and outs[-1][2]["rejection"]["payload"]["reason"] == "no_review_pending"
+    def go():
+        st, outs = run([up, val, start0, gen0, review("ReviewApproved", attempt=1)])
+        assert st["state"] == "NEEDS_REVIEW"
+        assert outs[-1][2]["rejection"]["payload"]["reason"] == "review_for_attempt_1_but_current_0"
+    with_policy(AUDIT, go)
+
+
+def test_requeue_from_review_ignores_the_discarded_draft():
+    def go():
+        rq = review("StudyRequeued", note="draft does not match the scan")
+        st, outs = run([up, val, start0, gen0, rq])
+        assert st["state"] == "QUEUED" and st["attempt"] == 1 and st["base"] == 1 and st["n_requeues"] == 1, st
+        jobs = [e for tp, _, e in outs if tp == "draft.jobs"]
+        assert len(jobs) == 2 and jobs[-1]["attempt"] == 1 and jobs[-1]["causation_id"] == rq["event_id"]
+        late = ev("DraftGenerated", {**gen0["payload"], "worker": "late"}, extra="late")  # attempt 0 again
+        st, _ = run([up, val, start0, gen0, rq, late])
+        assert st["state"] == "QUEUED" and st["n_benign_repeats"] == 1, st
+    with_policy(AUDIT, go)
+    # the audit sample is drawn per request id, so the requeued draft (attempt 1) is reviewed again
+    def go2():
+        rq = review("StudyRequeued")
+        s1 = ev("DraftStarted", {"worker": "w", "gpu": "dry"}, attempt=1, extra="w")
+        g1 = ev("DraftGenerated", {**gen0["payload"]}, attempt=1, extra="w")
+        st, _ = run([up, val, start0, gen0, rq, s1, g1, review("ReviewApproved", attempt=1, rid_="rv2"), stored])
+        assert st["state"] == "COMPLETED" and st["attempt"] == 1, st
+    with_policy(AUDIT, go2)
+
+
+def test_redrive_dead_study_gets_a_fresh_retry_budget():
+    fs = [ev("DraftFailed", {"worker": "w", "error_class": "timeout", "retryable": True}, attempt=a, extra=str(a))
+          for a in range(6)]
+    st, _ = run([up, val, fs[0], fs[1], fs[2]])
+    assert st["state"] == "DEAD" and st["attempt"] == 2
+    rq = review("StudyRequeued", attempt=2)
+    st, outs = run([up, val, fs[0], fs[1], fs[2], rq, fs[3]])
+    assert st["state"] == "RETRY_WAIT" and st["attempt"] == 4, st  # attempt 3 failed, 2 more allowed
+    assert [e for tp, _, e in outs if tp == "draft.retry.5s"][-1]["attempt"] == 4
+    st, _ = run([up, val, fs[0], fs[1], fs[2], rq, fs[3], fs[4], fs[5]])
+    assert st["state"] == "DEAD" and st["attempt"] == 5
+    # validate-stage deaths have no study to requeue; the requeue limit holds
+    rej = ev("StudyRejected", {"reason": "bad_format"})
+    st, outs = run([rej, review("StudyRequeued")])
+    assert outs[-1][2]["rejection"]["payload"]["reason"] in ("unknown_study", "requeue_without_study")
+    st = M.new_state("r1")
+    for e in [up, val, fs[0], fs[1], fs[2]]:
+        st, _ = M.step(st, e, now=1.0)
+    st["n_requeues"] = E.MAX_REQUEUES
+    st, o = M.step(st, rq, now=1.0)
+    assert st["state"] == "DEAD" and o[-1][2]["rejection"]["payload"]["reason"] == "too_many_requeues"
+
+
+def test_old_checkpointed_state_gets_review_fields():
+    st = {k: v for k, v in M.new_state("r1").items() if k not in M.REVIEW_FIELDS}
+    st, _ = M.step(st, up, now=1.0)
+    assert st["base"] == 0 and st["review"] is None and "review" in M.state_record(st)
+
+
 if __name__ == "__main__":
     n = 0
     for name, f in sorted(globals().items()):

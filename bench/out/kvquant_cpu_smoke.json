@@ -1,0 +1,60 @@
+{
+ "requests": [
+  {
+   "subject": 1,
+   "split": "test",
+   "sample": "sample000000000",
+   "task": "coco-caption",
+   "chat_idx": 0
+  },
+  {
+   "subject": 1,
+   "split": "test",
+   "sample": "sample000000005",
+   "task": "a-okvqa",
+   "chat_idx": 0
+  }
+ ],
+ "max_new_tokens": 8,
+ "specs": {
+  "fp": {
+   "seconds": 12.1,
+   "drafts": [
+    "A giraffe standing in a field",
+    "A."
+   ],
+   "teacher_forced_top1": 1.0
+  },
+  "nested4:w16:g16": {
+   "seconds": 14.4,
+   "drafts": [
+    "A giraffe standing in a field",
+    "A."
+   ],
+   "bytes": {
+    "quantized": 64487424,
+    "window": 28311552,
+    "total": 92798976,
+    "dynamic_equivalent": 229638144
+   },
+   "quantized_tokens_layer0": 192,
+   "window_tokens_layer0": 27,
+   "exact_match": 1.0,
+   "first_divergence": [
+    null,
+    null
+   ],
+   "teacher_forced_top1": 1.0,
+   "bytes_teacher_forced": {
+    "quantized": 64487424,
+    "window": 28311552,
+    "total": 92798976,
+    "dynamic_equivalent": 229638144
+   }
+  }
+ },
+ "prompt_tokens": [
+  171,
+  212
+ ]
+}

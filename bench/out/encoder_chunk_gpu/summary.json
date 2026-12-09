@@ -1,0 +1,180 @@
+{
+ "gpu": "NVIDIA L40S",
+ "weights_gib": 13.29,
+ "chunk": 8,
+ "encoder_peak_gib": {
+  "16": {
+   "None": 2.54,
+   "8": 1.29
+  },
+  "32": {
+   "None": 5.07,
+   "8": 1.31
+  },
+  "64": {
+   "None": 10.12,
+   "8": 1.35
+  },
+  "128": {
+   "None": 20.21,
+   "8": 1.43
+  }
+ },
+ "quality": {
+  "None": {
+   "drafts_per_s": 33.99,
+   "peak_gib": 18.8,
+   "scores": {
+    "caption": {
+     "n": 768,
+     "BLEU-4": 0.16391891015847582,
+     "ROUGE-L": 0.4198186690230958,
+     "CIDEr": 0.4291291110777436
+    },
+    "coco-qa": {
+     "n": 512,
+     "accuracy": 0.48046875
+    },
+    "a-okvqa": {
+     "n": 256,
+     "accuracy": 0.5
+    }
+   }
+  },
+  "8": {
+   "drafts_per_s": 34.0,
+   "peak_gib": 18.8,
+   "scores": {
+    "caption": {
+     "n": 768,
+     "BLEU-4": 0.1604917215653402,
+     "ROUGE-L": 0.4182540325023984,
+     "CIDEr": 0.42721201187820607
+    },
+    "coco-qa": {
+     "n": 512,
+     "accuracy": 0.482421875
+    },
+    "a-okvqa": {
+     "n": 256,
+     "accuracy": 0.5
+    }
+   },
+   "identical_drafts_vs_unchunked": 0.9368
+  }
+ },
+ "memory": {
+  "fp|chunk=None": {
+   "runs": [
+    {
+     "batch": 32,
+     "ok": true,
+     "drafts_per_s": 28.39,
+     "peak_gib": 18.36
+    },
+    {
+     "batch": 64,
+     "ok": true,
+     "drafts_per_s": 32.19,
+     "peak_gib": 23.41
+    },
+    {
+     "batch": 80,
+     "ok": false
+    }
+   ],
+   "max_batch": 64,
+   "best_drafts_per_s": 32.19
+  },
+  "fp|chunk=8": {
+   "runs": [
+    {
+     "batch": 32,
+     "ok": true,
+     "drafts_per_s": 28.09,
+     "peak_gib": 17.15
+    },
+    {
+     "batch": 64,
+     "ok": true,
+     "drafts_per_s": 32.01,
+     "peak_gib": 21.0
+    },
+    {
+     "batch": 80,
+     "ok": false
+    }
+   ],
+   "max_batch": 64,
+   "best_drafts_per_s": 32.01
+  },
+  "nested4|chunk=8": {
+   "runs": [
+    {
+     "batch": 32,
+     "ok": true,
+     "drafts_per_s": 16.14,
+     "peak_gib": 16.42
+    },
+    {
+     "batch": 64,
+     "ok": true,
+     "drafts_per_s": 15.29,
+     "peak_gib": 19.55
+    },
+    {
+     "batch": 80,
+     "ok": true,
+     "drafts_per_s": 14.59,
+     "peak_gib": 21.11
+    },
+    {
+     "batch": 96,
+     "ok": false
+    }
+   ],
+   "max_batch": 80,
+   "best_drafts_per_s": 16.14
+  },
+  "nested4:w16:g16|chunk=8": {
+   "runs": [
+    {
+     "batch": 32,
+     "ok": true,
+     "drafts_per_s": 8.09,
+     "peak_gib": 15.62
+    },
+    {
+     "batch": 64,
+     "ok": true,
+     "drafts_per_s": 7.99,
+     "peak_gib": 17.94
+    },
+    {
+     "batch": 80,
+     "ok": true,
+     "drafts_per_s": 8.0,
+     "peak_gib": 19.1
+    },
+    {
+     "batch": 96,
+     "ok": true,
+     "drafts_per_s": 7.46,
+     "peak_gib": 20.26
+    },
+    {
+     "batch": 128,
+     "ok": true,
+     "drafts_per_s": 7.08,
+     "peak_gib": 22.6
+    },
+    {
+     "batch": 160,
+     "ok": false
+    }
+   ],
+   "max_batch": 128,
+   "best_drafts_per_s": 8.09
+  }
+ }
+}
