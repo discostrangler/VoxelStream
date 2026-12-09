@@ -1,0 +1,26 @@
+# CPU services for NeuroStream (the three Spark jobs, retry relay, dry-run worker, replay, accounting).
+# Mirrors the pins in envs/neurostream-spark.yml; Java = Debian bookworm JRE 17 (Spark 4.0 supports 17/21).
+FROM python:3.11-slim-bookworm
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends default-jre-headless bash procps tini \
+ && rm -rf /var/lib/apt/lists/* \
+ && ln -sfn /usr/lib/jvm/java-17-openjdk-$(dpkg --print-architecture) /usr/lib/jvm/default-java
+
+ENV JAVA_HOME=/usr/lib/jvm/default-java \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+RUN pip install --no-cache-dir \
+      pyspark==4.0.1 \
+      delta-spark==4.0.0 \
+      deltalake==0.25.5 \
+      confluent-kafka==2.6.1 \
+      pandas==2.2.3 \
+      numpy==2.4.6 \
+      pyarrow==18.1.0 \
+      h5py==3.11.0
+
+WORKDIR /app
+ENTRYPOINT ["/usr/bin/tini", "-g", "--"]
+CMD ["bash"]
