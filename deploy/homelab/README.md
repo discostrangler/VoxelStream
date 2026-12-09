@@ -15,6 +15,7 @@ needs ~13.5 GiB VRAM and is not part of this stack yet (see HOMELAB.md for the 4
 | `lake-writer` | Spark job: Delta tables under `lake_events/` | `neurostream-spark:homelab` |
 | `relay` | delayed retry relay (`draft.retry.*` -> `draft.jobs`) | `neurostream-spark:homelab` |
 | `worker` | dry-run worker (`--dry-run 0.05`), consumes `draft.jobs` | `neurostream-spark:homelab` |
+| `review` | human review app (upload / queue / studies) — https://neurostream-review.pxndey.com, token-gated | `neurostream-spark:homelab` |
 | `site` | nginx: demo site at `/`, ops dashboard at `/dashboard/` — https://neurostream.pxndey.com | `nginx:alpine` |
 | `replay` / `accounting` | on-demand tools (profile `tools`) | `neurostream-spark:homelab` |
 
@@ -36,7 +37,7 @@ nsz run --rm --no-deps worker python deploy/homelab/seed_demo_store.py
 # 1) up
 nsz up -d
 nsz ps
-nsz logs --tail 20 validator orchestrator lake-writer relay worker   # look for "running" / "ready"
+nsz logs --tail 20 validator orchestrator lake-writer relay worker review   # look for "running" / "ready"
 ```
 
 Wait for the ready lines: `ev_validator running`, `orchestrator running`, `lake_writer running`,

@@ -126,6 +126,26 @@ services:
         condition: service_completed_successfully
     mem_limit: 900m
 
+  # Human review app (upload / review queue / studies) — token printed in the logs:
+  #   docker logs neurostream-review 2>&1 | grep -o 'token=[a-f0-9]*'
+  review:
+    <<: *spark-service
+    container_name: neurostream-review
+    command: ["python", "events/review_app.py"]
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    networks:
+      - default
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.neurostream-review.rule=Host(`neurostream-review.pxndey.com`)"
+      - "traefik.http.routers.neurostream-review.entrypoints=web"
+      - "traefik.http.services.neurostream-review.loadbalancer.server.port=8050"
+    mem_limit: 1200m
+
   # Static site: demo/site at / and the ops dashboard at /dashboard/
   # https://neurostream.pxndey.com  (traefik + cloudflared, same as the other srv/ services)
   site:
@@ -166,5 +186,6 @@ volumes:
   ivy_cache:
 
 networks:
+  default: {}
   proxy:
     external: true
