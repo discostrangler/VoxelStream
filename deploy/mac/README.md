@@ -95,6 +95,16 @@ Uploads are written on the homelab but served from the Mac, so run the relay on 
 nohup bash deploy/mac/sync_uploads.sh > /tmp/neurostream-uploads-sync.log 2>&1 &
 ```
 
+## Survives a reboot
+
+- The worker auto-starts at login via `~/Library/LaunchAgents/com.neurostream.worker.plist`
+  (wraps `deploy/mac/run_worker.sh` in `caffeinate`, restarts on crash, logs to `.setup/worker.log`).
+- **FileVault is on**: nothing (ssh, tailscale) runs until someone unlocks the Mac at the boot screen once.
+- Tailscale: system LaunchDaemon `homebrew.mxcl.tailscale` — comes back on boot; if it ever doesn't,
+  `sudo brew services start tailscale` on the Mac puts it back.
+- Homelab side needs nothing: containers auto-restart, `draft.jobs` keeps any queued studies, the
+  uploads relay retries until the Mac is reachable again.
+
 ## Env knobs (worker shell)
 
 | var | default | meaning |
