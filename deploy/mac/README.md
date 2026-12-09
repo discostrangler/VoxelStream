@@ -83,6 +83,18 @@ docker compose -f deploy/homelab/docker-compose.yml run --rm replay \
     python pipeline/replay.py --topic uploads --items /app/demo/mac_live/items.parquet --log /app/runs/live.jsonl
 ```
 
+## Review-app uploads straight from the UI
+
+The review app's **New study** form takes a real `.npy` (or CSV) of one subject's voxels (15,724 for
+subject 1; `demo/mac_live/sample000001306.npy` works) plus a draft type, validates it, and sends it
+down the same `uploads` topic. Uploaded studies are always parked for review.
+
+Uploads are written on the homelab but served from the Mac, so run the relay on the homelab:
+
+```bash
+nohup bash deploy/mac/sync_uploads.sh > /tmp/neurostream-uploads-sync.log 2>&1 &
+```
+
 ## Env knobs (worker shell)
 
 | var | default | meaning |
