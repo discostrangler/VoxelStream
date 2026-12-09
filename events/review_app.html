@@ -137,7 +137,7 @@ function poll(fn, ms) { clearTimeout(timer); const go = async () => { try { awai
 
 async function overview() {
   OV = await api("/api/overview");
-  if (OV.public && !MOCK && $("#demo").hidden) { $("#demo").hidden = false; $("#demo").textContent = "Public link. A research prototype on a university cluster: uploads are rate-limited, and the text is decoded from brain activity by a language model, not a medical finding. Upload only scans you are allowed to share."; }
+  if (OV.public && !MOCK && $("#demo").hidden) { $("#demo").hidden = false; $("#demo").textContent = "This is a public link to a research prototype on a university cluster. Uploads are rate-limited. The text is decoded from brain activity by a language model; it is not a medical finding. Please upload only scans you are allowed to share."; }
   const n = OV.counts.NEEDS_REVIEW || 0, b = $("#nq"); b.hidden = !n; b.textContent = n;
   return OV;
 }
@@ -155,7 +155,7 @@ async function viewNew() {
   await overview();
   const subj = Object.entries(OV.subjects).map(([s, n]) => `<option value="${s}">Subject ${s} (${Number(n).toLocaleString()} voxels)</option>`).join("");
   const tasks = Object.entries(TASK).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
-  $("#main").innerHTML = `<h1>New study</h1><p class="sub">Upload one fMRI scan, or pick a trial from the test catalog. The study goes through the same pipeline as hospital uploads: Kafka, the Spark validator, the orchestrator, a GPU worker. Drafts of uploaded scans always wait for a reviewer.</p>
+  $("#main").innerHTML = `<h1>New study</h1><p class="sub">Upload one fMRI scan, or pick a trial from the test catalog. The study takes the same path as a hospital upload: Kafka, the Spark validator, the orchestrator, then a GPU worker. A draft made from an uploaded scan always waits for a reviewer.</p>
   <div class="grid2">
    <section class="panel" aria-labelledby="h-up"><h2 id="h-up">Upload a scan</h2>
     <label for="u-subj">Subject <span class="hint">MindLLM has a voxel layout for each of the 8 NSD subjects</span></label><select id="u-subj">${subj}</select>
@@ -169,7 +169,7 @@ async function viewNew() {
     <div id="u-msg" aria-live="polite"></div>
    </section>
    <section class="panel" aria-labelledby="h-cat"><h2 id="h-cat">Or use a catalog trial</h2>
-    <p class="muted" style="margin-top:0">Test-set trials the pipeline already stores. Each has an answer key, so you can judge the draft. ${OV.public ? "" : `"Use as upload" puts a trial's scan in the upload form, to try the upload path with real data${MOCK ? "" : "; the .npy link downloads it"}.`}</p>
+    <p class="muted" style="margin-top:0">Test-set trials the pipeline already has. Each comes with an answer key so you can judge the draft. ${OV.public ? "" : `"Use as upload" puts the trial's scan in the upload form${MOCK ? "" : "; the .npy link downloads the file"}.`}</p>
     <div class="row"><select id="c-subj" aria-label="Subject" style="flex:1">${subj}</select><select id="c-task" aria-label="Draft type" style="flex:1">${tasks}</select><button id="c-more">Other trials</button></div>
     <div id="c-list" style="margin-top:10px"></div>
    </section>
@@ -231,7 +231,7 @@ async function viewQueue() {
       <div class="meta">Subject ${s.subject ?? "?"} · ${esc(TASK[s.task] || s.task || "")} · waiting ${ago(s.updated_ts).replace(" ago", "")}</div>
       ${s.flags.length ? `<div class="row" style="gap:6px">${s.flags.map((f) => `<span class="tag">${esc(FLAG[f] || f)}</span>`).join("")}</div>` : ""}
       ${s.draft != null ? `<div class="draft" style="font-size:15px">${esc(s.draft || "(empty draft)")}</div>` : ""}</a>`;
-    $("#main").innerHTML = `<h1>Review queue</h1><p class="sub">Oldest first. Open a study to approve, correct, reject, or send it back to the GPU. Refreshes every 3 s.</p>
+    $("#main").innerHTML = `<h1>Review queue</h1><p class="sub">Oldest first. Open a study to approve, correct or reject the draft, or send it back to the GPU. Refreshes every 3 s.</p>
       ${q.length ? `<div class="cards">${q.map(card).join("")}</div>` : `<div class="panel">Nothing is waiting for review.</div>`}
       <h2 style="margin-top:26px">Dead studies</h2><p class="sub">A dead study can be sent back to the GPU from its page (at most 3 times).</p>
       ${dead.length ? `<div class="panel" style="padding:0"><table><thead><tr><th>Study</th><th>Subject</th><th>Draft type</th><th>Ended</th></tr></thead><tbody>${dead.map((s) => `<tr><td><a href="#study/${s.id}"><code>${short(s.id)}</code></a></td><td>${s.subject ?? "?"}</td><td>${esc(TASK[s.task] || s.task || "unreadable upload")}</td><td>${ago(s.updated_ts)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">None.</p>`}`;
@@ -306,13 +306,13 @@ async function viewStudy(id) {
           <section class="panel"><h2>${rep ? "Report" : "Draft"}</h2>${final}
             ${rep ? `<p class="muted" style="font-size:13px">${esc(rep.worker)} on ${esc(rep.gpu)} · ${rep.review && rep.review !== "auto" ? `${esc(rep.review)} by ${esc(rep.reviewer)}` : "stored without review"}</p>` : ""}</section>
           ${reviewBox(s)}
-          <section class="panel"><h2>Events</h2><p class="muted" style="margin-top:0;font-size:13px">${MOCK ? "Simulated in your browser, with the same event types and producers as the real pipeline." : "From the Delta events table, a few seconds behind Kafka. Refreshes every 2 s."}</p>
+          <section class="panel"><h2>Events</h2><p class="muted" style="margin-top:0;font-size:13px">${MOCK ? "Simulated in your browser, using the same event types and producers as the real pipeline." : "From the Delta events table, a few seconds behind Kafka. Refreshes every 2 s."}</p>
             <table class="ev"><tbody>${s.events.map((e) => `<tr><td style="white-space:nowrap" class="muted">${new Date(e.ts * 1000).toLocaleTimeString()}</td><td><b>${esc(e.type)}</b>${e.attempt ? ` <span class="muted">attempt ${e.attempt}</span>` : ""}</td><td class="muted">${esc(e.producer)}</td>
               <td><details><summary>payload</summary><pre>${esc(JSON.stringify(e.payload, null, 1))}</pre></details></td></tr>`).join("")}</tbody></table></section>
         </div>
       </div>`;
     document.querySelectorAll("button[data-a]").forEach((b) => b.onclick = async () => {
-      const who = me.value.trim(); if (!who) { me.focus(); $("#r-msg").innerHTML = `<div class="msg err">Enter your name at the top first: every decision records who made it.</div>`; return; }
+      const who = me.value.trim(); if (!who) { me.focus(); $("#r-msg").innerHTML = `<div class="msg err">Enter your name at the top first. Each decision records who made it.</div>`; return; }
       let action = b.dataset.a; const txt = $("#r-draft")?.value.trim();
       if (action === "approve" && txt != null && txt !== (s.pending?.draft ?? "").trim()) action = "edit";
       if (action === "reject" && !b.dataset.armed) {   // two clicks instead of confirm(), which sandboxed pages cannot show
@@ -339,7 +339,7 @@ async function viewReport(id) {
   const dec = [...s.reviews].reverse().find((x) => ["ReviewApproved", "ReviewEdited"].includes(x.type));
   $("#main").innerHTML = `<div class="row noprint" style="justify-content:space-between;max-width:780px;margin:0 auto 12px"><a href="#study/${id}">← Study</a>${MOCK ? "" : `<button class="primary" onclick="print()">Print or save as PDF</button>`}</div>
   <article class="report"><h1>fMRI decoding report</h1><p class="muted" style="margin:0">NeuroStream · study ${esc(id)}</p>
-    <div class="warn">Research prototype. The text is decoded from brain activity by a language model (MindLLM) and describes what the subject was likely seeing; it is not a medical finding.</div>
+    <div class="warn">This is a research prototype. A language model (MindLLM) decoded the text from brain activity. It describes what the subject was probably seeing and is not a medical finding.</div>
     <dl class="kv" style="margin-top:16px"><dt>Subject</dt><dd>${r.subject}</dd><dt>Scan</dt><dd>${r.split === "upload" ? `Uploaded scan ${esc(r.sample)}${s.upload?.filename ? ` (${esc(s.upload.filename)})` : ""}, sha256 ${esc((s.upload?.sha256 || "").slice(0, 16))}…` : `Catalog trial ${esc(r.sample)} (${esc(r.split)})`}</dd>
       <dt>Requested</dt><dd>${esc(TASK[r.task] || r.task)}${s.question ? `: ${esc(s.question)}` : ""}</dd>${s.choices ? `<dt>Choices</dt><dd>${s.choices.map((c, k) => `${"ABCD"[k]}. ${esc(c)}`).join("; ")}</dd>` : ""}
       <dt>Uploaded</dt><dd>${when(ev("StudyUploaded")?.ts)}</dd><dt>Model</dt><dd>${esc(rep.model_version)} on ${esc(rep.gpu)} (${esc(rep.worker)}), attempt ${rep.attempt + 1}</dd></dl>
