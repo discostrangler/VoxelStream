@@ -44,6 +44,9 @@ flowchart LR
   L --> D[("Delta Lake<br/>reports · events · study_status<br/>dead_letters · dlq")]
 ```
 
+Rendered: [`docs/figures/asbuilt_architecture.png`](docs/figures/asbuilt_architecture.png)
+(SVG and PDF alongside; source: [`plot_asbuilt_architecture.py`](docs/figures/plot_asbuilt_architecture.py)).
+
 - **One envelope for every event** (`events/envelope.py`): deterministic `event_id`, `request_id` as the
   Kafka key (all events of a study share a partition, so they arrive in order), `causation_id` linking
   each event to its cause, JSON Schemas in `events/schemas/`.
