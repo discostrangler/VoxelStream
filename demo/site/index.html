@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NeuroStream live demo</title>
-<meta name="claude:search" content="An operations console and review desk for a streaming fMRI-to-text pipeline built on Kafka, Spark and Delta Lake, drawn as frosted glass windows floating over a dim room of coloured light. Replay a recorded run message by message, or upload a brain scan, watch it move through validation and GPU generation, and approve, correct or reject the draft before it becomes a report.">
+<meta name="claude:search" content="A demo of NeuroStream, a streaming fMRI-to-text pipeline built with Kafka, Spark and Delta Lake. Replay one recorded run message by message, or upload a scan and follow it through validation, GPU generation and human review.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
 <style>
@@ -141,10 +141,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
   <section class="how">
     <div>
-      <h2>Eight independent front ends, one event contract</h2>
-      <p>Each window is its own microfrontend: a web component with a sealed style scope, loaded at runtime from <code>mf/manifest.json</code>. They never import each other. The shell publishes pipeline events on one bus and each module draws its own view of them, so a module can be rebuilt, versioned or fail without touching the rest.</p>
-      <p>The pages in the top bar (Kafka cluster, Spark streaming, Delta Lake, Reports, Reliability) are microfrontends too, listed in <code>pages/manifest.json</code> and loaded only when first opened.</p>
-      <p>The playback is a real run recorded on the cluster: real NSD scans and answer keys, real Kafka, Spark and Delta Lake timestamps. The drafts are MindLLM's, generated on one H100 GPU during the recording. A scan you upload by hand follows the measured median time of each stage; it does not contact the cluster.</p>
+      <h2>Eight windows, loaded separately</h2>
+      <p>Each window is a web component with its own shadow root, loaded from <code>mf/manifest.json</code> when the page opens. They never import each other. The shell puts pipeline events on a shared bus and every module draws its own view; if one fails, the others keep working.</p>
+      <p>The pages in the top bar are built the same way. <code>pages/manifest.json</code> lists them, and a page loads the first time you open it.</p>
+      <p>Everything in the playback comes from one run on the cluster: NSD scans and answer keys, plus the Kafka, Spark and Delta Lake timestamps. MindLLM wrote the drafts on one H100 during the recording. A scan you upload by hand uses the measured median time for each stage; it never contacts the cluster.</p>
       <p class="note" id="runnote"></p>
     </div>
     <div class="tbl"><table id="mods"><thead><tr><th>Module</th><th>Window</th><th>Listens to</th><th class="num">Load</th></tr></thead><tbody><tr><td colspan="4" class="loading">Loading modules…</td></tr></tbody></table></div>
@@ -298,8 +298,8 @@ async function boot() {
   const a = data.meta.accounting, o = a.outcomes, rp = data.meta.replay;
   const dead = Object.entries(o).filter(([k]) => k.startsWith("dead:")).reduce((s, [, v]) => s + v, 0);
   const dup = rp.reduce((s, r) => s + (r.duplicate || 0), 0);
-  $("lede").innerHTML = `A run recorded on the cluster: <b>${a.sent_unique} uploads</b> from 8 subjects, <b>${o.report || 0} drafts</b>, <b>${dead} dead-lettered</b> with a reason, ${dup} re-sent uploads dropped before the GPU, <b>none lost</b>. Press play, or upload a scan yourself.`;
-  $("runnote").textContent = `Recorded ${data.meta.recorded}. Generators: ${data.meta.generator_mode}. ${data.meta.failure_injection}. Catalog: ${data.meta.catalog.scans.toLocaleString()} scans, ${data.meta.catalog.items.toLocaleString()} servable requests.`;
+  $("lede").innerHTML = `We recorded one run on the cluster: <b>${a.sent_unique} uploads</b> from 8 subjects became <b>${o.report || 0} drafts</b>; <b>${dead}</b> ended as dead letters with a reason, and ${dup} re-sent uploads were dropped before the GPU. None went missing. Press play, or upload a scan yourself.`;
+  $("runnote").textContent = `Recorded ${data.meta.recorded}. Generator: ${data.meta.generator_mode}. Faults: ${data.meta.failure_injection}. Catalog: ${data.meta.catalog.scans.toLocaleString()} scans, ${data.meta.catalog.items.toLocaleString()} servable requests.`;
   events = buildEvents(data.timeline); T_END = Math.ceil(events[events.length - 1].t + 1);
 
   const stage = $("stage"), rows = [];
