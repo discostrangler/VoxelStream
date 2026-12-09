@@ -14,9 +14,9 @@ class SparkPage extends Page {
   get css() { return `
     .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:c}
     .step{background:var(--well);border-radius:16px;padding:10px 12px;font-size:13px}
-    .step b{display:block;font:600 14px "Inter Tight",sans-serif;margin-bottom:2px}
-    .step .hit{display:block;margin-top:8px;font:600 20px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
-    .step .hit small{font:400 12px Inter,sans-serif;color:var(--ink2)}
+    .step b{display:block;font:600 14px var(--display);margin-bottom:2px}
+    .step .hit{display:block;margin-top:8px;font:600 20px var(--display);font-variant-numeric:tabular-nums}
+    .step .hit small{font:400 12px var(--display);color:var(--ink2)}
     .step.dd{grid-column:1/-1;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
     .step.dd .hit{margin:0}
     .q{display:grid;gap:4px;font-size:14px}.q div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 0}.q div:last-child{border:0}

@@ -1,0 +1,122 @@
+{
+ "gpu": "NVIDIA L40S",
+ "encoder_chunk": 8,
+ "quality": {
+  "last_logits=False": {
+   "drafts_per_s": 33.95,
+   "peak_gib": 18.8,
+   "scores": {
+    "caption": {
+     "n": 768,
+     "BLEU-4": 0.1604917215653402,
+     "ROUGE-L": 0.4182540325023984,
+     "CIDEr": 0.42721201187820607
+    },
+    "coco-qa": {
+     "n": 512,
+     "accuracy": 0.482421875
+    },
+    "a-okvqa": {
+     "n": 256,
+     "accuracy": 0.5
+    }
+   }
+  },
+  "last_logits=True": {
+   "drafts_per_s": 34.29,
+   "peak_gib": 18.01,
+   "scores": {
+    "caption": {
+     "n": 768,
+     "BLEU-4": 0.1604917215653402,
+     "ROUGE-L": 0.4182540325023984,
+     "CIDEr": 0.42721201187820607
+    },
+    "coco-qa": {
+     "n": 512,
+     "accuracy": 0.482421875
+    },
+    "a-okvqa": {
+     "n": 256,
+     "accuracy": 0.5
+    }
+   },
+   "identical_drafts_vs_full_logits": 1.0
+  }
+ },
+ "memory_cap_gib": 24,
+ "memory": {
+  "fp": {
+   "runs": [
+    {
+     "batch": 64,
+     "ok": true,
+     "drafts_per_s": 32.39,
+     "peak_gib": 19.9
+    },
+    {
+     "batch": 80,
+     "ok": false
+    }
+   ],
+   "max_batch": 64,
+   "best_drafts_per_s": 32.39
+  },
+  "nested4": {
+   "runs": [
+    {
+     "batch": 64,
+     "ok": true,
+     "drafts_per_s": 15.08,
+     "peak_gib": 18.44
+    },
+    {
+     "batch": 80,
+     "ok": true,
+     "drafts_per_s": 14.65,
+     "peak_gib": 19.72
+    },
+    {
+     "batch": 96,
+     "ok": false
+    }
+   ],
+   "max_batch": 80,
+   "best_drafts_per_s": 15.08
+  },
+  "nested4:w16:g16": {
+   "runs": [
+    {
+     "batch": 64,
+     "ok": true,
+     "drafts_per_s": 8.0,
+     "peak_gib": 17.02
+    },
+    {
+     "batch": 80,
+     "ok": true,
+     "drafts_per_s": 8.02,
+     "peak_gib": 17.95
+    },
+    {
+     "batch": 96,
+     "ok": true,
+     "drafts_per_s": 7.48,
+     "peak_gib": 18.88
+    },
+    {
+     "batch": 128,
+     "ok": true,
+     "drafts_per_s": 7.1,
+     "peak_gib": 20.75
+    },
+    {
+     "batch": 160,
+     "ok": false
+    }
+   ],
+   "max_batch": 128,
+   "best_drafts_per_s": 8.02
+  }
+ }
+}

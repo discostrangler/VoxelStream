@@ -32,7 +32,7 @@ from common import MODEL_VERSION, PRODUCER_CONF, bootstrap  # noqa: E402
 from generator import ScanStore, make_model  # noqa: E402
 
 STOP = False
-DONE_STATES = {"GENERATED", "COMPLETED", "DEAD"}
+DONE_STATES = {"GENERATED", "NEEDS_REVIEW", "COMPLETED", "DEAD"}
 
 
 def _stop(*_):
@@ -91,6 +91,8 @@ def main():
     ap.add_argument("--session-timeout-ms", type=int, default=10000)
     ap.add_argument("--crash-after-publish", type=int, default=0, metavar="N")
     ap.add_argument("--no-idempotency", action="store_true", help="ablation: skip the study.state check")
+    ap.add_argument("--blank-every", type=int, default=0, metavar="N",
+                    help="fault injection (review tests): every Nth draft comes out empty, as a broken model would")
     args = ap.parse_args()
     signal.signal(signal.SIGTERM, _stop)
     signal.signal(signal.SIGINT, _stop)
@@ -101,7 +103,9 @@ def main():
     model = make_model(args.dry_run, args.fail_every, args.subjects)
     cache = StateCache(bs)
     cache.start()
-    print(json.dumps({"event": "ready", "worker": me, "gpu": model.gpu, "load_seconds": round(time.time() - t, 1)}), flush=True)
+    gen = {k: getattr(model, k, None) for k in ("encoder_chunk", "last_logits", "kv")}
+    print(json.dumps({"event": "ready", "worker": me, "gpu": model.gpu, "load_seconds": round(time.time() - t, 1),
+                      "generation": {**gen, "alloc_conf": os.environ.get("PYTORCH_CUDA_ALLOC_CONF")}}), flush=True)
 
     producer = Producer({**PRODUCER_CONF, "bootstrap.servers": bs, "enable.idempotence": True, "acks": "all", "linger.ms": 2})
     consumer = Consumer({"bootstrap.servers": bs, "group.id": args.group, "enable.auto.commit": False,
@@ -136,7 +140,10 @@ def main():
                 producer.produce(E.TOPIC_DLQ, key="bad-job", value=json.dumps({"invalid_job": m.value().decode("utf-8", "replace")[:2000], "worker": me}))
                 continue
             s = None if args.no_idempotency else cache.get(job["request_id"])
-            if s and (s["state"] in DONE_STATES or s["attempt"] > job["attempt"]):
+            # skip if a later attempt is under way or a draft exists. DEAD / NEEDS_REVIEW at an EARLIER attempt is
+            # a stale cache entry for a study a reviewer just requeued: do the work.
+            if s and (s["attempt"] > job["attempt"] or s["state"] in ("GENERATED", "COMPLETED")
+                      or (s["state"] in DONE_STATES and s["attempt"] >= job["attempt"])):
                 emit("DraftSkipped", job, {"worker": me, "reason": "already_" + s["state"].lower() if s["state"] in DONE_STATES
                                            else "superseded_attempt", "seen_state": s["state"]}, job["event_id"], tag)
                 stats["skipped"] += 1
@@ -162,6 +169,11 @@ def main():
                 if "out of memory" in str(e).lower() and hasattr(model, "torch"):
                     model.torch.cuda.empty_cache()
             dt = time.time() - t0
+            if err is None and args.blank_every:
+                for i in range(len(drafts)):
+                    stats["drafts_seen"] = stats.get("drafts_seen", 0) + 1
+                    if stats["drafts_seen"] % args.blank_every == 0:
+                        drafts[i] = ""
             for i, (j, tag, _) in enumerate(work):
                 if err is None:
                     emit("DraftGenerated", j, {"worker": me, "gpu": model.gpu, "draft": drafts[i], "gpu_seconds": dt / len(work),

@@ -6,7 +6,7 @@ const FAILS_AT = {bad_format: 0, unknown_task: 1, unsupported_model: 2, scan_not
 class Validate extends GlassPanel {
   get css() { return `
     .checks{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-    .ck{font-size:12px;border-radius:999px;padding:1px 8px;background:var(--well);white-space:nowrap}
+    .ck{font-size:12px;border-radius:6px;padding:1px 8px;background:var(--well);white-space:nowrap}
     .ck.ok{color:var(--good)} .ck.no{color:#fff;background:var(--bad)} .ck.skip{opacity:.45}
     .why{color:var(--bad);font-weight:600}
   `; }

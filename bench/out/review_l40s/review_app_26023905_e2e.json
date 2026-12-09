@@ -1,0 +1,67 @@
+{
+ "refused": {
+  "wrong_voxel_count": [
+   400,
+   "subject 1 scans have 15,724 visual-cortex voxels; this file has 15,719"
+  ],
+  "nan": [
+   400,
+   "1 voxel values are NaN or infinite"
+  ],
+  "constant": [
+   400,
+   "every voxel has the same value: this is not a scan"
+  ],
+  "qa_without_question": [
+   400,
+   "this draft type needs a question"
+  ],
+  "mc_one_choice": [
+   400,
+   "a multiple-choice question needs at least two choices"
+  ],
+  "not_numbers": [
+   400,
+   "the text file contains something that is not a number (a header row?)"
+  ],
+  "unknown_subject": [
+   400,
+   "unknown subject 9: MindLLM is trained on subjects 1 to 8"
+  ]
+ },
+ "forged_dead": {
+  "request_id": "61b1c6ca-ef05-4faa-9f39-0a3a4d0f0250",
+  "attempt": 0,
+  "dead_event_id": "7797ef1762f3527aa70d31f780edcc41",
+  "causation_id": "551555c74edcb9129488db367e2a402c",
+  "ts": 1796756846.6998763,
+  "stage": "validate",
+  "reason": "scan_not_found",
+  "detail": "{\"request_id\": \"61b1c6ca-ef05-4faa-9f39-0a3a4d0f0250\", \"attempt\": 0, \"subject\": 1, \"split\": \"upload\", \"sample\": \"up000000000000\", \"task\": \"coco-caption\", \"chat_idx\": 0, \"model_version\": \"mindllm-base\", \"ts\": 1796756841.0049176}"
+ },
+ "counts": {
+  "NEEDS_REVIEW": 8,
+  "COMPLETED": 5,
+  "DEAD": 1
+ },
+ "checks": {
+  "download_scan": true,
+  "refused_all_400": true,
+  "no_token_401": true,
+  "no_xns_403": true,
+  "upload_needs_review": true,
+  "upload_question_shown": true,
+  "no_name_refused": true,
+  "edit_stored": true,
+  "decision_on_completed_refused": true,
+  "approve_stored": true,
+  "csv_scan_matches": true,
+  "reject_dead": true,
+  "requeue_then_approved": true,
+  "mc_prompt_has_choices": true,
+  "catalog_auto": true,
+  "burst_all_need_review": true,
+  "forged_upload_dead": true
+ },
+ "PASS": true
+}

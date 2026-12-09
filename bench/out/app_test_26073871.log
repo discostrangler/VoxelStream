@@ -1,0 +1,85 @@
+ok test_duplicate_draft_is_counted_not_applied
+ok test_edit_and_reject
+ok test_envelope_check
+ok test_flagged_draft_waits_for_review_then_approved
+ok test_happy_path
+ok test_illegal_transitions_go_to_dlq
+ok test_old_checkpointed_state_gets_review_fields
+ok test_redrive_dead_study_gets_a_fresh_retry_budget
+ok test_requeue_from_review_ignores_the_discarded_draft
+ok test_retries_exhausted_and_permanent
+ok test_retry_that_fails_at_scan_fetch_is_not_stranded
+ok test_retry_then_success
+ok test_review_flags
+ok test_review_without_pending_review_is_refused
+ok test_uploaded_scan_always_reviewed
+ok test_validator_reemit_is_benign_and_requests_one_job
+16 tests passed
+{
+ "refused": {
+  "wrong_voxel_count": [
+   400,
+   "subject 1 scans have 15,724 visual-cortex voxels; this file has 15,719"
+  ],
+  "nan": [
+   400,
+   "1 voxel values are NaN or infinite"
+  ],
+  "constant": [
+   400,
+   "every voxel has the same value: this is not a scan"
+  ],
+  "qa_without_question": [
+   400,
+   "this draft type needs a question"
+  ],
+  "mc_one_choice": [
+   400,
+   "a multiple-choice question needs at least two choices"
+  ],
+  "not_numbers": [
+   400,
+   "the text file contains something that is not a number (a header row?)"
+  ],
+  "unknown_subject": [
+   400,
+   "unknown subject 9: MindLLM is trained on subjects 1 to 8"
+  ]
+ },
+ "forged_dead": {
+  "request_id": "aba921ff-51ea-47d6-baa4-6d339bffbe8e",
+  "attempt": 0,
+  "dead_event_id": "2dca6b5ee29157355ba1b0d534b0db9d",
+  "causation_id": "216950303687cd80120581c0d43c5e6b",
+  "ts": 1796796821.9149544,
+  "stage": "validate",
+  "reason": "scan_not_found",
+  "detail": "{\"request_id\": \"aba921ff-51ea-47d6-baa4-6d339bffbe8e\", \"attempt\": 0, \"subject\": 1, \"split\": \"upload\", \"sample\": \"up000000000000\", \"task\": \"coco-caption\", \"chat_idx\": 0, \"model_version\": \"mindllm-base\", \"ts\": 1796796818.2693148}"
+ },
+ "counts": {
+  "NEEDS_REVIEW": 8,
+  "COMPLETED": 4,
+  "DEAD": 1
+ },
+ "checks": {
+  "download_scan": true,
+  "refused_all_400": true,
+  "no_token_401": true,
+  "no_xns_403": true,
+  "upload_needs_review": true,
+  "upload_question_shown": true,
+  "no_name_refused": true,
+  "edit_stored": true,
+  "decision_on_completed_refused": true,
+  "approve_stored": true,
+  "csv_scan_matches": true,
+  "reject_dead": true,
+  "requeue_then_approved": true,
+  "mc_prompt_has_choices": true,
+  "catalog_auto": true,
+  "burst_all_need_review": true,
+  "forged_upload_dead": true
+ },
+ "PASS": true
+}
+E2E exit 0

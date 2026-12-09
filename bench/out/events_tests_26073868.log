@@ -1,0 +1,519 @@
+ok test_duplicate_draft_is_counted_not_applied
+ok test_edit_and_reject
+ok test_envelope_check
+ok test_flagged_draft_waits_for_review_then_approved
+ok test_happy_path
+ok test_illegal_transitions_go_to_dlq
+ok test_old_checkpointed_state_gets_review_fields
+ok test_redrive_dead_study_gets_a_fresh_retry_budget
+ok test_requeue_from_review_ignores_the_discarded_draft
+ok test_retries_exhausted_and_permanent
+ok test_retry_that_fails_at_scan_fetch_is_not_stranded
+ok test_retry_then_success
+ok test_review_flags
+ok test_review_without_pending_review_is_refused
+ok test_uploaded_scan_always_reviewed
+ok test_validator_reemit_is_benign_and_requests_one_job
+16 tests passed
+== worker_kill  (<repo>/runs/events_worker_kill_20261209_004448)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 0,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 0,
+  "transition_rejected": {},
+  "dlq_rows": 17,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "foreign_report_rows": 0,
+  "parked_drafts": 0,
+  "review": {
+    "requested": 0,
+    "decisions": {},
+    "flags": {},
+    "reports_by_review": {
+      "auto": 283
+    },
+    "unreviewed_flagged_reports": 0,
+    "edited_reports_without_edit": 0,
+    "requeued_then_completed": 0
+  },
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 50.737,
+      "p95": 63.816,
+      "max": 67.333
+    },
+    "upload_to_validated": {
+      "p50": 2.894,
+      "p95": 7.362,
+      "max": 8.727
+    },
+    "validated_to_started": {
+      "p50": 15.166,
+      "p95": 22.932,
+      "max": 26.411
+    },
+    "started_to_generated": {
+      "p50": 0.201,
+      "p95": 0.201,
+      "max": 0.205
+    },
+    "generated_to_stored": {
+      "p50": 31.267,
+      "p95": 45.346,
+      "max": 47.47
+    }
+  },
+  "PASS": true,
+  "killed_at_s": 20
+}
+== crash_after_publish  (<repo>/runs/events_crash_after_publish_20261209_004823)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 0,
+  "draft_skipped_events": 1,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 0,
+  "transition_rejected": {},
+  "dlq_rows": 17,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "foreign_report_rows": 0,
+  "parked_drafts": 0,
+  "review": {
+    "requested": 0,
+    "decisions": {},
+    "flags": {},
+    "reports_by_review": {
+      "auto": 283
+    },
+    "unreviewed_flagged_reports": 0,
+    "edited_reports_without_edit": 0,
+    "requeued_then_completed": 0
+  },
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 48.552,
+      "p95": 57.914,
+      "max": 69.43
+    },
+    "upload_to_validated": {
+      "p50": 2.349,
+      "p95": 5.722,
+      "max": 6.849
+    },
+    "validated_to_started": {
+      "p50": 12.436,
+      "p95": 18.918,
+      "max": 22.8
+    },
+    "started_to_generated": {
+      "p50": 0.201,
+      "p95": 0.201,
+      "max": 0.205
+    },
+    "generated_to_stored": {
+      "p50": 33.498,
+      "p95": 43.739,
+      "max": 50.933
+    }
+  },
+  "PASS": true,
+  "crash_logged": true
+}
+== scan_removed  (<repo>/runs/events_scan_removed_20261209_005134)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 0,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 41,
+  "retries_scheduled": 41,
+  "completed_after_retry": 39,
+  "benign_repeats": 0,
+  "transition_rejected": {},
+  "dlq_rows": 17,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "foreign_report_rows": 0,
+  "parked_drafts": 0,
+  "review": {
+    "requested": 0,
+    "decisions": {},
+    "flags": {},
+    "reports_by_review": {
+      "auto": 283
+    },
+    "unreviewed_flagged_reports": 0,
+    "edited_reports_without_edit": 0,
+    "requeued_then_completed": 0
+  },
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 44.396,
+      "p95": 59.862,
+      "max": 89.275
+    },
+    "upload_to_validated": {
+      "p50": 1.862,
+      "p95": 4.098,
+      "max": 4.922
+    },
+    "validated_to_started": {
+      "p50": 9.876,
+      "p95": 24.424,
+      "max": 60.442
+    },
+    "started_to_generated": {
+      "p50": 0.2,
+      "p95": 0.201,
+      "max": 0.202
+    },
+    "generated_to_stored": {
+      "p50": 31.401,
+      "p95": 41.166,
+      "max": 42.262
+    }
+  },
+  "PASS": true,
+  "scan_removed_for_s": 15.0,
+  "file_restored": true
+}
+== validator_restart  (<repo>/runs/events_validator_restart_20261209_005430)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 0,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 22,
+  "transition_rejected": {},
+  "dlq_rows": 17,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "foreign_report_rows": 0,
+  "parked_drafts": 0,
+  "review": {
+    "requested": 0,
+    "decisions": {},
+    "flags": {},
+    "reports_by_review": {
+      "auto": 283
+    },
+    "unreviewed_flagged_reports": 0,
+    "edited_reports_without_edit": 0,
+    "requeued_then_completed": 0
+  },
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 58.468,
+      "p95": 84.451,
+      "max": 89.134
+    },
+    "upload_to_validated": {
+      "p50": 8.68,
+      "p95": 31.663,
+      "max": 34.013
+    },
+    "validated_to_started": {
+      "p50": 20.803,
+      "p95": 33.094,
+      "max": 62.608
+    },
+    "started_to_generated": {
+      "p50": 0.201,
+      "p95": 0.201,
+      "max": 0.202
+    },
+    "generated_to_stored": {
+      "p50": 24.949,
+      "p95": 37.442,
+      "max": 38.855
+    }
+  },
+  "PASS": true,
+  "validator_down_s": 24.1
+}
+== orchestrator_restart  (<repo>/runs/events_orchestrator_restart_20261209_005728)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 18,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 36,
+  "transition_rejected": {},
+  "dlq_rows": 18,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "foreign_report_rows": 0,
+  "parked_drafts": 0,
+  "review": {
+    "requested": 0,
+    "decisions": {},
+    "flags": {},
+    "reports_by_review": {
+      "auto": 283
+    },
+    "unreviewed_flagged_reports": 0,
+    "edited_reports_without_edit": 0,
+    "requeued_then_completed": 0
+  },
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 68.235,
+      "p95": 88.064,
+      "max": 99.024
+    },
+    "upload_to_validated": {
+      "p50": 1.986,
+      "p95": 4.769,
+      "max": 6.002
+    },
+    "validated_to_started": {
+      "p50": 37.483,
+      "p95": 62.97,
+      "max": 72.907
+    },
+    "started_to_generated": {
+      "p50": 0.201,
+      "p95": 38.821,
+      "max": 40.703
+    },
+    "generated_to_stored": {
+      "p50": 25.316,
+      "p95": 36.051,
+      "max": 37.509
+    }
+  },
+  "PASS": true,
+  "orchestrator_down_s": 25.1
+}
+== illegal_events  (<repo>/runs/events_illegal_events_20261209_010046)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 283,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8
+  },
+  "report_rows": 283,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 0,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 0,
+  "retries_scheduled": 0,
+  "completed_after_retry": 0,
+  "benign_repeats": 0,
+  "transition_rejected": {
+    "validated_before_upload": 1,
+    "unknown_study": 1
+  },
+  "dlq_rows": 21,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "foreign_report_rows": 0,
+  "parked_drafts": 2,
+  "review": {
+    "requested": 0,
+    "decisions": {},
+    "flags": {},
+    "reports_by_review": {
+      "auto": 283
+    },
+    "unreviewed_flagged_reports": 0,
+    "edited_reports_without_edit": 0,
+    "requeued_then_completed": 0
+  },
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 42.884,
+      "p95": 54.034,
+      "max": 59.382
+    },
+    "upload_to_validated": {
+      "p50": 2.405,
+      "p95": 5.498,
+      "max": 6.832
+    },
+    "validated_to_started": {
+      "p50": 9.857,
+      "p95": 16.771,
+      "max": 20.757
+    },
+    "started_to_generated": {
+      "p50": 0.201,
+      "p95": 0.201,
+      "max": 0.203
+    },
+    "generated_to_stored": {
+      "p50": 30.969,
+      "p95": 39.151,
+      "max": 40.422
+    }
+  },
+  "PASS": true,
+  "forged": {
+    "unknown_study": "forged-unknown_study-c07a89",
+    "validated_no_upload": "forged-validated_no_upload-c7687c",
+    "bad_payload": "forged-bad_payload-cc41de",
+    "unparseable": "forged-unparseable-478a31"
+  },
+  "forged_events_refused": true
+}
+== review  (<repo>/runs/events_review_20261209_010340)
+{
+  "sent_by_kind": {
+    "ok": 283,
+    "bad_format": 9,
+    "missing_scan": 8
+  },
+  "outcomes": {
+    "report": 278,
+    "dead:bad_format": 9,
+    "dead:scan_not_found": 8,
+    "dead:not_diagnostic": 5
+  },
+  "report_rows": 278,
+  "duplicate_report_rows": 0,
+  "wasted_gpu_generations": 6,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 211,
+  "retries_scheduled": 204,
+  "completed_after_retry": 118,
+  "benign_repeats": 0,
+  "transition_rejected": {},
+  "dlq_rows": 29,
+  "broken_causation_links": 0,
+  "studies_split_across_partitions": 0,
+  "foreign_report_rows": 0,
+  "parked_drafts": 5,
+  "review": {
+    "requested": 53,
+    "decisions": {
+      "ReviewApproved": 22,
+      "ReviewEdited": 20,
+      "StudyRequeued": 13,
+      "ReviewRejected": 5
+    },
+    "flags": {
+      "audit_sample": 48,
+      "empty_draft": 6
+    },
+    "reports_by_review": {
+      "auto": 236,
+      "approved": 22,
+      "edited": 20
+    },
+    "unreviewed_flagged_reports": 0,
+    "edited_reports_without_edit": 0,
+    "requeued_then_completed": 12
+  },
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 56.115,
+      "p95": 134.689,
+      "max": 178.422
+    },
+    "upload_to_validated": {
+      "p50": 2.118,
+      "p95": 5.526,
+      "max": 11.922
+    },
+    "validated_to_started": {
+      "p50": 13.857,
+      "p95": 59.927,
+      "max": 99.393
+    },
+    "started_to_generated": {
+      "p50": 0.201,
+      "p95": 0.201,
+      "max": 52.263
+    },
+    "generated_to_stored": {
+      "p50": 32.291,
+      "p95": 86.59,
+      "max": 101.987
+    }
+  },
+  "PASS": true,
+  "scan_removed_for_s": 50.0,
+  "review_checks": {
+    "flagged": true,
+    "all_decided": true,
+    "approved": true,
+    "edited": true,
+    "rejected": true,
+    "requeued": true,
+    "redriven_completed": true,
+    "empty_drafts_flagged": true
+  },
+  "review_ok": true
+}
+SUMMARY {"worker_kill": true, "crash_after_publish": true, "scan_removed": true, "validator_restart": true, "orchestrator_restart": true, "illegal_events": true, "review": true}

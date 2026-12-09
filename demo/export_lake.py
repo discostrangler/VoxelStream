@@ -105,7 +105,7 @@ for r in tables["dead_letters"]["_df"].sort_values("ts").itertuples():
                  "run_id": r.run_id, "subject": clean(r.subject), "sample": r.sample, "task": r.task})
 
 failures = []
-for f in sorted(glob.glob(f"{ROOT}/bench/out/failure_tests/original/failure_*/result.json")):
+for f in sorted((glob.glob(f"{ROOT}/bench/out/failure_tests/original/failure_*/result.json") or glob.glob(f"{ROOT}/runs/failure_*/result.json"))):
     name = os.path.basename(os.path.dirname(f))[len("failure_"):-len("_20261204_175843")]
     failures.append({"name": name, "run": os.path.basename(os.path.dirname(f)), "result": json.load(open(f))})
 

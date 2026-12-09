@@ -27,6 +27,7 @@ import pandas as pd
 from confluent_kafka import Consumer, KafkaError, Producer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import uploads  # noqa: E402
 from common import (MANIFEST, PRODUCER_CONF, PROMPTS, MINDLLM, MODEL_VERSION, TOPIC_DEAD, TOPIC_RESULTS,  # noqa: E402
                     TOPIC_VALIDATED, TASKS, bootstrap)
 
@@ -60,6 +61,11 @@ class ScanStore:
 
     def get(self, subject, split, sample):
         key = (int(subject), split, sample)
+        if split == uploads.SPLIT:  # uploaded through the review app: one file + sidecar per scan
+            m = uploads.meta(subject, sample)
+            if m is None:
+                raise LookupError("scan_not_in_manifest")
+            self.index[key] = (uploads.path(subject, sample), 0, m["sha256"])
         if key not in self.index:
             raise LookupError("scan_not_in_manifest")
         path, row, sha = self.index[key]
@@ -97,7 +103,10 @@ class DatasetPrompter:
             ds = self.ds[req["task"]]
             subj = f"subject_{req['subject']}"
             ikey = f"{subj}-{req['split']}-{req['sample']}"
-            chat = ds.instruction_dataset[ikey][req["chat_idx"]]
+            if req["split"] == uploads.SPLIT:   # no instruction record: built from MindLLM's templates
+                chat = uploads.chat(req["subject"], req["sample"])
+            else:
+                chat = ds.instruction_dataset[ikey][req["chat_idx"]]
             item = ds.process_sample(voxels, ikey, chat)
             item["subject"] = subj
             items.append(item)
@@ -125,7 +134,12 @@ class Prompter(DatasetPrompter):
 
 
 class Model:
-    def __init__(self, subjects):
+    def __init__(self, subjects, kv=None, device=None, encoder_chunk=None, last_logits=None):
+        """kv: KV-cache spec for pipeline/kvquant.make_cache ('nested4', ...); default $NS_KV_CACHE, else HF's own.
+        encoder_chunk: fMRI encoder micro-batch ($NS_ENCODER_CHUNK, e.g. 8; default 0 = whole batch at once).
+        last_logits: prefill logits for the last position only ($NS_LAST_LOGITS=1; default 0 = all positions).
+        Both are off by default so the published H100 runs (docs/RESULTS.md) reproduce exactly; on an L40S
+        they gave the same quality with less memory (bench/out/encoder_chunk_gpu, bench/out/last_logits_gpu)."""
         os.chdir(MINDLLM)
         sys.path.insert(0, MINDLLM)
         os.environ.setdefault("WANDB_MODE", "disabled")  # -> sdpa attention, no wandb
@@ -141,10 +155,21 @@ class Model:
                                                   encoder=OmegaConf.load("config/encoder/neuro_informed_attn.yaml"),
                                                   model_id="data/models/vicuna-7b-v1.5", tokenizer=tok,
                                                   peft_config=None)
-        self.device = torch.device("cuda")
+        self.device = torch.device(device or os.environ.get("NS_DEVICE", "cuda"))
+        self.kv = kv if kv is not None else os.environ.get("NS_KV_CACHE") or None
+        self.encoder_chunk = encoder_chunk if encoder_chunk is not None else int(os.environ.get("NS_ENCODER_CHUNK", 0)) or None
+        self.last_logits = last_logits if last_logits is not None else os.environ.get("NS_LAST_LOGITS", "0") == "1"
         self.model.to(self.device).eval()
         self.prompter = Prompter(tok) if os.path.exists(PROMPTS) else DatasetPrompter(tok, subjects)
-        self.gpu = torch.cuda.get_device_name(0)
+        self.gpu = torch.cuda.get_device_name(0) if self.device.type == "cuda" else str(self.device)
+
+    def _cache(self):
+        if not self.kv:
+            return None
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from kvquant import make_cache
+        cfg = self.model.lm.config
+        return make_cache(self.kv, cfg.hidden_size // cfg.num_attention_heads)
 
     def generate(self, reqs_and_voxels, max_batch=None):
         """Batched GPU passes per subject (subject_batches); drafts come back in request order.
@@ -154,10 +179,12 @@ class Model:
         for idx in subject_batches(reqs_and_voxels, max_batch):
             b = move_data_to_device(self.prompter.batch([reqs_and_voxels[i] for i in idx]), self.device)
             with self.torch.no_grad():
-                toks = self.model.generate_batched(**b)
+                toks = self.model.generate_batched(kv_cache=self._cache(), encoder_chunk=self.encoder_chunk,
+                                                   last_logits=self.last_logits, **b)
             for i, t in zip(idx, self.model.tokenizer.batch_decode(toks, skip_special_tokens=True)):
                 out[i] = t.strip()
-        self.torch.cuda.synchronize()
+        if self.device.type == "cuda":
+            self.torch.cuda.synchronize()
         return out
 
 

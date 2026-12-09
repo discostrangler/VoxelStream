@@ -9,7 +9,7 @@ class Ops extends GlassPanel {
     .fig.bad b{color:var(--bad)}
     .chart{position:relative;min-height:150px}
     .chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-    .chart text{fill:var(--ink2);font:12px Inter,sans-serif;font-variant-numeric:tabular-nums}
+    .chart text{fill:var(--ink2);font:12px var(--display);font-variant-numeric:tabular-nums}
     .ct{font-size:13px;color:var(--ink2);margin-bottom:4px}
     .tip{position:absolute;pointer-events:none;display:none;background:var(--env2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:4px 8px;font-size:12px;white-space:nowrap}
     @media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -54,7 +54,7 @@ class Ops extends GlassPanel {
   draw(hi) {
     if (!this.pts) return;
     const {s, W, H, m, ymax, X, Y} = this.geom();
-    if (W < 10) return;
+    if (W < 60 || H < 40) return;
     let d = `M${X(0)},${Y(0)}`;
     for (let i = 1; i < this.pts.length; i++) d += `H${X(this.pts[i][0]).toFixed(1)}V${Y(this.pts[i][1]).toFixed(1)}`;
     const end = this.pts[this.pts.length - 1];

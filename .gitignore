@@ -18,3 +18,7 @@ bench/out/score_probe/
 demo/record_*.log
 demo/recorded_run/kafka_data_backup/
 hpc/env.local.sh
+lake_app/
+demo/recorded_events*/
+demo/app_site/
+bench/out/app_test_*.serve.log

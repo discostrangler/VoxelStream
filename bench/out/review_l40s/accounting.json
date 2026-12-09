@@ -1,0 +1,122 @@
+{
+  "sent_unique": 300,
+  "sent_by_kind": {
+    "ok": 283,
+    "missing_scan": 10,
+    "bad_format": 7
+  },
+  "outcomes": {
+    "report": 281,
+    "dead:scan_not_found": 10,
+    "dead:bad_format": 7,
+    "dead:not_diagnostic": 2
+  },
+  "by_kind_and_outcome": [
+    {
+      "kind": "bad_format",
+      "outcome": "dead:bad_format",
+      "count": 7
+    },
+    {
+      "kind": "missing_scan",
+      "outcome": "dead:scan_not_found",
+      "count": 10
+    },
+    {
+      "kind": "ok",
+      "outcome": "dead:not_diagnostic",
+      "count": 2
+    },
+    {
+      "kind": "ok",
+      "outcome": "report",
+      "count": 281
+    }
+  ],
+  "report_rows": 281,
+  "duplicate_report_rows": 0,
+  "draft_generated_events": 286,
+  "wasted_gpu_generations": 3,
+  "draft_skipped_events": 0,
+  "draft_failed_events": 36,
+  "retries_scheduled": 36,
+  "completed_after_retry": 33,
+  "benign_repeats": 0,
+  "transition_rejected": {
+    "validated_before_upload": 1,
+    "unknown_study": 1
+  },
+  "dlq_rows": 23,
+  "events_total": 1999,
+  "events_by_type": {
+    "DraftRequested": 322,
+    "DraftStarted": 309,
+    "StudyUploaded": 293,
+    "DraftGenerated": 288,
+    "StudyValidated": 284,
+    "DraftStored": 281,
+    "ReviewRequested": 56,
+    "DraftFailed": 36,
+    "DraftRetryScheduled": 36,
+    "ReviewApproved": 29,
+    "ReviewEdited": 22,
+    "StudyDeadLettered": 19,
+    "StudyRejected": 17,
+    "StudyRequeued": 3,
+    "ReviewRejected": 2,
+    "TransitionRejected": 2
+  },
+  "broken_causation_links": 0,
+  "foreign_report_rows": 0,
+  "parked_drafts": 4,
+  "studies_split_across_partitions": 0,
+  "latency_s": {
+    "upload_to_stored": {
+      "p50": 51.808,
+      "p95": 100.808,
+      "max": 140.87
+    },
+    "upload_to_validated": {
+      "p50": 2.636,
+      "p95": 6.016,
+      "max": 7.742
+    },
+    "validated_to_started": {
+      "p50": 7.822,
+      "p95": 12.065,
+      "max": 61.065
+    },
+    "started_to_generated": {
+      "p50": 3.096,
+      "p95": 12.299,
+      "max": 68.064
+    },
+    "generated_to_stored": {
+      "p50": 35.598,
+      "p95": 86.703,
+      "max": 93.791
+    }
+  },
+  "review": {
+    "requested": 56,
+    "decisions": {
+      "ReviewApproved": 29,
+      "ReviewEdited": 22,
+      "StudyRequeued": 3,
+      "ReviewRejected": 2
+    },
+    "flags": {
+      "audit_sample": 53,
+      "empty_draft": 3
+    },
+    "reports_by_review": {
+      "auto": 230,
+      "approved": 29,
+      "edited": 22
+    },
+    "unreviewed_flagged_reports": 0,
+    "edited_reports_without_edit": 0,
+    "requeued_then_completed": 3
+  },
+  "PASS": true
+}

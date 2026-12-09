@@ -18,6 +18,7 @@ sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "pipeline")]
 import envelope as E  # noqa: E402
 from common import ITEMS, MANIFEST, MODEL_VERSION, REQUIRED_FIELDS, TASKS, bootstrap  # noqa: E402
 from spark_common import spark_session  # noqa: E402
+import uploads as U  # noqa: E402
 from pyspark.sql import functions as F, types as T  # noqa: E402
 
 LAKE = os.environ.get("NS_LAKE", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lake_events"))
@@ -46,6 +47,8 @@ def main():
     args = ap.parse_args()
     bs = bootstrap()
     spark = spark_session("neurostream-ev-validator")
+    for m in (U, sys.modules["common"]):  # the upload UDF imports these in Spark's Python workers
+        spark.sparkContext.addPyFile(m.__file__)
     scans = F.broadcast(spark.read.parquet(MANIFEST).select("subject", "split", "sample").withColumn("scan_ok", F.lit(True)))
     items = F.broadcast(spark.read.parquet(ITEMS).select("subject", "split", "sample", "task", "chat_idx")
                         .withColumn("item_ok", F.lit(True)))
@@ -63,8 +66,12 @@ def main():
     for c in REQUIRED_FIELDS:
         complete = complete & F.col(c).isNotNull()
     j = (p.join(scans, ["subject", "split", "sample"], "left").join(items, ["subject", "split", "sample", "task", "chat_idx"], "left"))
+    # scans uploaded through the review app are not in the broadcast catalog: checked one by one against
+    # store/uploads (a Python UDF; uploads arrive one at a time, so its cost does not matter)
+    up_check = F.udf(lambda s, smp, t: U.check(s, smp, t), T.StringType())
     reason = (F.when(~complete, "bad_format").when(~F.col("task").isin(TASKS), "unknown_task")
               .when(F.col("model_version") != MODEL_VERSION, "unsupported_model")
+              .when(F.col("split") == U.SPLIT, up_check("subject", "sample", "task"))
               .when(F.col("scan_ok").isNull(), "scan_not_found").when(F.col("item_ok").isNull(), "unknown_item"))
     now = F.unix_micros(F.current_timestamp()) / 1e6
     j = j.withColumn("reason", reason).withColumn("now", now)

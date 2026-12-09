@@ -4,7 +4,7 @@ class Gpu extends GlassPanel {
   get css() { return `
     .w{background:var(--well);border-radius:16px;padding:10px 12px;margin-bottom:8px}
     .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-    .top b{font:600 15px "Inter Tight",sans-serif}
+    .top b{font:600 15px var(--display)}
     .state{font-size:12px;color:var(--ink2)} .state.on{color:var(--coral);font-weight:600}
     .job{font-size:13px;margin:4px 0 6px;min-height:1.4em}
     .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}

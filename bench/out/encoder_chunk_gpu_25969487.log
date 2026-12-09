@@ -1,0 +1,293 @@
+GPU 0: NVIDIA L40S (UUID: GPU-9609e408-17ba-d0b1-9ece-af987283f6d1)
+INFO:datasets:PyTorch version 2.2.2 available.
+INFO:accelerate.utils.modeling:We will use 90% of the memory on device 0 for storing the model, and 10% for the buffer to avoid OOM. You can set `max_memory` in to a higher value to use more memory (at your own risk).
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:20<00:20, 20.74s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:27<00:00, 12.60s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:27<00:00, 13.82s/it]
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:567: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.9` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`. This was detected when initializing the generation config instance, which means the corresponding file may hold incorrect parameterization and should be fixed.
+  warnings.warn(
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:572: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.6` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`. This was detected when initializing the generation config instance, which means the corresponding file may hold incorrect parameterization and should be fixed.
+  warnings.warn(
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:567: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.9` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:572: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.6` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+<conda>/envs/mindllm/lib/python3.10/site-packages/lightning/pytorch/core/saving.py:191: Found keys that are in the model state dict but not in the checkpoint: ['lm.model.embed_tokens.weight', 'lm.model.layers.0.self_attn.q_proj.weight', 'lm.model.layers.0.self_attn.k_proj.weight', 'lm.model.layers.0.self_attn.v_proj.weight', 'lm.model.layers.0.self_attn.o_proj.weight', 'lm.model.layers.0.mlp.gate_proj.weight', 'lm.model.layers.0.mlp.up_proj.weight', 'lm.model.layers.0.mlp.down_proj.weight', 'lm.model.layers.0.input_layernorm.weight', 'lm.model.layers.0.post_attention_layernorm.weight', 'lm.model.layers.1.self_attn.q_proj.weight', 'lm.model.layers.1.self_attn.k_proj.weight', 'lm.model.layers.1.self_attn.v_proj.weight', 'lm.model.layers.1.self_attn.o_proj.weight', 'lm.model.layers.1.mlp.gate_proj.weight', 'lm.model.layers.1.mlp.up_proj.weight', 'lm.model.layers.1.mlp.down_proj.weight', 'lm.model.layers.1.input_layernorm.weight', 'lm.model.layers.1.post_attention_layernorm.weight', 'lm.model.layers.2.self_attn.q_proj.weight', 'lm.model.layers.2.self_attn.k_proj.weight', 'lm.model.layers.2.self_attn.v_proj.weight', 'lm.model.layers.2.self_attn.o_proj.weight', 'lm.model.layers.2.mlp.gate_proj.weight', 'lm.model.layers.2.mlp.up_proj.weight', 'lm.model.layers.2.mlp.down_proj.weight', 'lm.model.layers.2.input_layernorm.weight', 'lm.model.layers.2.post_attention_layernorm.weight', 'lm.model.layers.3.self_attn.q_proj.weight', 'lm.model.layers.3.self_attn.k_proj.weight', 'lm.model.layers.3.self_attn.v_proj.weight', 'lm.model.layers.3.self_attn.o_proj.weight', 'lm.model.layers.3.mlp.gate_proj.weight', 'lm.model.layers.3.mlp.up_proj.weight', 'lm.model.layers.3.mlp.down_proj.weight', 'lm.model.layers.3.input_layernorm.weight', 'lm.model.layers.3.post_attention_layernorm.weight', 'lm.model.layers.4.self_attn.q_proj.weight', 'lm.model.layers.4.self_attn.k_proj.weight', 'lm.model.layers.4.self_attn.v_proj.weight', 'lm.model.layers.4.self_attn.o_proj.weight', 'lm.model.layers.4.mlp.gate_proj.weight', 'lm.model.layers.4.mlp.up_proj.weight', 'lm.model.layers.4.mlp.down_proj.weight', 'lm.model.layers.4.input_layernorm.weight', 'lm.model.layers.4.post_attention_layernorm.weight', 'lm.model.layers.5.self_attn.q_proj.weight', 'lm.model.layers.5.self_attn.k_proj.weight', 'lm.model.layers.5.self_attn.v_proj.weight', 'lm.model.layers.5.self_attn.o_proj.weight', 'lm.model.layers.5.mlp.gate_proj.weight', 'lm.model.layers.5.mlp.up_proj.weight', 'lm.model.layers.5.mlp.down_proj.weight', 'lm.model.layers.5.input_layernorm.weight', 'lm.model.layers.5.post_attention_layernorm.weight', 'lm.model.layers.6.self_attn.q_proj.weight', 'lm.model.layers.6.self_attn.k_proj.weight', 'lm.model.layers.6.self_attn.v_proj.weight', 'lm.model.layers.6.self_attn.o_proj.weight', 'lm.model.layers.6.mlp.gate_proj.weight', 'lm.model.layers.6.mlp.up_proj.weight', 'lm.model.layers.6.mlp.down_proj.weight', 'lm.model.layers.6.input_layernorm.weight', 'lm.model.layers.6.post_attention_layernorm.weight', 'lm.model.layers.7.self_attn.q_proj.weight', 'lm.model.layers.7.self_attn.k_proj.weight', 'lm.model.layers.7.self_attn.v_proj.weight', 'lm.model.layers.7.self_attn.o_proj.weight', 'lm.model.layers.7.mlp.gate_proj.weight', 'lm.model.layers.7.mlp.up_proj.weight', 'lm.model.layers.7.mlp.down_proj.weight', 'lm.model.layers.7.input_layernorm.weight', 'lm.model.layers.7.post_attention_layernorm.weight', 'lm.model.layers.8.self_attn.q_proj.weight', 'lm.model.layers.8.self_attn.k_proj.weight', 'lm.model.layers.8.self_attn.v_proj.weight', 'lm.model.layers.8.self_attn.o_proj.weight', 'lm.model.layers.8.mlp.gate_proj.weight', 'lm.model.layers.8.mlp.up_proj.weight', 'lm.model.layers.8.mlp.down_proj.weight', 'lm.model.layers.8.input_layernorm.weight', 'lm.model.layers.8.post_attention_layernorm.weight', 'lm.model.layers.9.self_attn.q_proj.weight', 'lm.model.layers.9.self_attn.k_proj.weight', 'lm.model.layers.9.self_attn.v_proj.weight', 'lm.model.layers.9.self_attn.o_proj.weight', 'lm.model.layers.9.mlp.gate_proj.weight', 'lm.model.layers.9.mlp.up_proj.weight', 'lm.model.layers.9.mlp.down_proj.weight', 'lm.model.layers.9.input_layernorm.weight', 'lm.model.layers.9.post_attention_layernorm.weight', 'lm.model.layers.10.self_attn.q_proj.weight', 'lm.model.layers.10.self_attn.k_proj.weight', 'lm.model.layers.10.self_attn.v_proj.weight', 'lm.model.layers.10.self_attn.o_proj.weight', 'lm.model.layers.10.mlp.gate_proj.weight', 'lm.model.layers.10.mlp.up_proj.weight', 'lm.model.layers.10.mlp.down_proj.weight', 'lm.model.layers.10.input_layernorm.weight', 'lm.model.layers.10.post_attention_layernorm.weight', 'lm.model.layers.11.self_attn.q_proj.weight', 'lm.model.layers.11.self_attn.k_proj.weight', 'lm.model.layers.11.self_attn.v_proj.weight', 'lm.model.layers.11.self_attn.o_proj.weight', 'lm.model.layers.11.mlp.gate_proj.weight', 'lm.model.layers.11.mlp.up_proj.weight', 'lm.model.layers.11.mlp.down_proj.weight', 'lm.model.layers.11.input_layernorm.weight', 'lm.model.layers.11.post_attention_layernorm.weight', 'lm.model.layers.12.self_attn.q_proj.weight', 'lm.model.layers.12.self_attn.k_proj.weight', 'lm.model.layers.12.self_attn.v_proj.weight', 'lm.model.layers.12.self_attn.o_proj.weight', 'lm.model.layers.12.mlp.gate_proj.weight', 'lm.model.layers.12.mlp.up_proj.weight', 'lm.model.layers.12.mlp.down_proj.weight', 'lm.model.layers.12.input_layernorm.weight', 'lm.model.layers.12.post_attention_layernorm.weight', 'lm.model.layers.13.self_attn.q_proj.weight', 'lm.model.layers.13.self_attn.k_proj.weight', 'lm.model.layers.13.self_attn.v_proj.weight', 'lm.model.layers.13.self_attn.o_proj.weight', 'lm.model.layers.13.mlp.gate_proj.weight', 'lm.model.layers.13.mlp.up_proj.weight', 'lm.model.layers.13.mlp.down_proj.weight', 'lm.model.layers.13.input_layernorm.weight', 'lm.model.layers.13.post_attention_layernorm.weight', 'lm.model.layers.14.self_attn.q_proj.weight', 'lm.model.layers.14.self_attn.k_proj.weight', 'lm.model.layers.14.self_attn.v_proj.weight', 'lm.model.layers.14.self_attn.o_proj.weight', 'lm.model.layers.14.mlp.gate_proj.weight', 'lm.model.layers.14.mlp.up_proj.weight', 'lm.model.layers.14.mlp.down_proj.weight', 'lm.model.layers.14.input_layernorm.weight', 'lm.model.layers.14.post_attention_layernorm.weight', 'lm.model.layers.15.self_attn.q_proj.weight', 'lm.model.layers.15.self_attn.k_proj.weight', 'lm.model.layers.15.self_attn.v_proj.weight', 'lm.model.layers.15.self_attn.o_proj.weight', 'lm.model.layers.15.mlp.gate_proj.weight', 'lm.model.layers.15.mlp.up_proj.weight', 'lm.model.layers.15.mlp.down_proj.weight', 'lm.model.layers.15.input_layernorm.weight', 'lm.model.layers.15.post_attention_layernorm.weight', 'lm.model.layers.16.self_attn.q_proj.weight', 'lm.model.layers.16.self_attn.k_proj.weight', 'lm.model.layers.16.self_attn.v_proj.weight', 'lm.model.layers.16.self_attn.o_proj.weight', 'lm.model.layers.16.mlp.gate_proj.weight', 'lm.model.layers.16.mlp.up_proj.weight', 'lm.model.layers.16.mlp.down_proj.weight', 'lm.model.layers.16.input_layernorm.weight', 'lm.model.layers.16.post_attention_layernorm.weight', 'lm.model.layers.17.self_attn.q_proj.weight', 'lm.model.layers.17.self_attn.k_proj.weight', 'lm.model.layers.17.self_attn.v_proj.weight', 'lm.model.layers.17.self_attn.o_proj.weight', 'lm.model.layers.17.mlp.gate_proj.weight', 'lm.model.layers.17.mlp.up_proj.weight', 'lm.model.layers.17.mlp.down_proj.weight', 'lm.model.layers.17.input_layernorm.weight', 'lm.model.layers.17.post_attention_layernorm.weight', 'lm.model.layers.18.self_attn.q_proj.weight', 'lm.model.layers.18.self_attn.k_proj.weight', 'lm.model.layers.18.self_attn.v_proj.weight', 'lm.model.layers.18.self_attn.o_proj.weight', 'lm.model.layers.18.mlp.gate_proj.weight', 'lm.model.layers.18.mlp.up_proj.weight', 'lm.model.layers.18.mlp.down_proj.weight', 'lm.model.layers.18.input_layernorm.weight', 'lm.model.layers.18.post_attention_layernorm.weight', 'lm.model.layers.19.self_attn.q_proj.weight', 'lm.model.layers.19.self_attn.k_proj.weight', 'lm.model.layers.19.self_attn.v_proj.weight', 'lm.model.layers.19.self_attn.o_proj.weight', 'lm.model.layers.19.mlp.gate_proj.weight', 'lm.model.layers.19.mlp.up_proj.weight', 'lm.model.layers.19.mlp.down_proj.weight', 'lm.model.layers.19.input_layernorm.weight', 'lm.model.layers.19.post_attention_layernorm.weight', 'lm.model.layers.20.self_attn.q_proj.weight', 'lm.model.layers.20.self_attn.k_proj.weight', 'lm.model.layers.20.self_attn.v_proj.weight', 'lm.model.layers.20.self_attn.o_proj.weight', 'lm.model.layers.20.mlp.gate_proj.weight', 'lm.model.layers.20.mlp.up_proj.weight', 'lm.model.layers.20.mlp.down_proj.weight', 'lm.model.layers.20.input_layernorm.weight', 'lm.model.layers.20.post_attention_layernorm.weight', 'lm.model.layers.21.self_attn.q_proj.weight', 'lm.model.layers.21.self_attn.k_proj.weight', 'lm.model.layers.21.self_attn.v_proj.weight', 'lm.model.layers.21.self_attn.o_proj.weight', 'lm.model.layers.21.mlp.gate_proj.weight', 'lm.model.layers.21.mlp.up_proj.weight', 'lm.model.layers.21.mlp.down_proj.weight', 'lm.model.layers.21.input_layernorm.weight', 'lm.model.layers.21.post_attention_layernorm.weight', 'lm.model.layers.22.self_attn.q_proj.weight', 'lm.model.layers.22.self_attn.k_proj.weight', 'lm.model.layers.22.self_attn.v_proj.weight', 'lm.model.layers.22.self_attn.o_proj.weight', 'lm.model.layers.22.mlp.gate_proj.weight', 'lm.model.layers.22.mlp.up_proj.weight', 'lm.model.layers.22.mlp.down_proj.weight', 'lm.model.layers.22.input_layernorm.weight', 'lm.model.layers.22.post_attention_layernorm.weight', 'lm.model.layers.23.self_attn.q_proj.weight', 'lm.model.layers.23.self_attn.k_proj.weight', 'lm.model.layers.23.self_attn.v_proj.weight', 'lm.model.layers.23.self_attn.o_proj.weight', 'lm.model.layers.23.mlp.gate_proj.weight', 'lm.model.layers.23.mlp.up_proj.weight', 'lm.model.layers.23.mlp.down_proj.weight', 'lm.model.layers.23.input_layernorm.weight', 'lm.model.layers.23.post_attention_layernorm.weight', 'lm.model.layers.24.self_attn.q_proj.weight', 'lm.model.layers.24.self_attn.k_proj.weight', 'lm.model.layers.24.self_attn.v_proj.weight', 'lm.model.layers.24.self_attn.o_proj.weight', 'lm.model.layers.24.mlp.gate_proj.weight', 'lm.model.layers.24.mlp.up_proj.weight', 'lm.model.layers.24.mlp.down_proj.weight', 'lm.model.layers.24.input_layernorm.weight', 'lm.model.layers.24.post_attention_layernorm.weight', 'lm.model.layers.25.self_attn.q_proj.weight', 'lm.model.layers.25.self_attn.k_proj.weight', 'lm.model.layers.25.self_attn.v_proj.weight', 'lm.model.layers.25.self_attn.o_proj.weight', 'lm.model.layers.25.mlp.gate_proj.weight', 'lm.model.layers.25.mlp.up_proj.weight', 'lm.model.layers.25.mlp.down_proj.weight', 'lm.model.layers.25.input_layernorm.weight', 'lm.model.layers.25.post_attention_layernorm.weight', 'lm.model.layers.26.self_attn.q_proj.weight', 'lm.model.layers.26.self_attn.k_proj.weight', 'lm.model.layers.26.self_attn.v_proj.weight', 'lm.model.layers.26.self_attn.o_proj.weight', 'lm.model.layers.26.mlp.gate_proj.weight', 'lm.model.layers.26.mlp.up_proj.weight', 'lm.model.layers.26.mlp.down_proj.weight', 'lm.model.layers.26.input_layernorm.weight', 'lm.model.layers.26.post_attention_layernorm.weight', 'lm.model.layers.27.self_attn.q_proj.weight', 'lm.model.layers.27.self_attn.k_proj.weight', 'lm.model.layers.27.self_attn.v_proj.weight', 'lm.model.layers.27.self_attn.o_proj.weight', 'lm.model.layers.27.mlp.gate_proj.weight', 'lm.model.layers.27.mlp.up_proj.weight', 'lm.model.layers.27.mlp.down_proj.weight', 'lm.model.layers.27.input_layernorm.weight', 'lm.model.layers.27.post_attention_layernorm.weight', 'lm.model.layers.28.self_attn.q_proj.weight', 'lm.model.layers.28.self_attn.k_proj.weight', 'lm.model.layers.28.self_attn.v_proj.weight', 'lm.model.layers.28.self_attn.o_proj.weight', 'lm.model.layers.28.mlp.gate_proj.weight', 'lm.model.layers.28.mlp.up_proj.weight', 'lm.model.layers.28.mlp.down_proj.weight', 'lm.model.layers.28.input_layernorm.weight', 'lm.model.layers.28.post_attention_layernorm.weight', 'lm.model.layers.29.self_attn.q_proj.weight', 'lm.model.layers.29.self_attn.k_proj.weight', 'lm.model.layers.29.self_attn.v_proj.weight', 'lm.model.layers.29.self_attn.o_proj.weight', 'lm.model.layers.29.mlp.gate_proj.weight', 'lm.model.layers.29.mlp.up_proj.weight', 'lm.model.layers.29.mlp.down_proj.weight', 'lm.model.layers.29.input_layernorm.weight', 'lm.model.layers.29.post_attention_layernorm.weight', 'lm.model.layers.30.self_attn.q_proj.weight', 'lm.model.layers.30.self_attn.k_proj.weight', 'lm.model.layers.30.self_attn.v_proj.weight', 'lm.model.layers.30.self_attn.o_proj.weight', 'lm.model.layers.30.mlp.gate_proj.weight', 'lm.model.layers.30.mlp.up_proj.weight', 'lm.model.layers.30.mlp.down_proj.weight', 'lm.model.layers.30.input_layernorm.weight', 'lm.model.layers.30.post_attention_layernorm.weight', 'lm.model.layers.31.self_attn.q_proj.weight', 'lm.model.layers.31.self_attn.k_proj.weight', 'lm.model.layers.31.self_attn.v_proj.weight', 'lm.model.layers.31.self_attn.o_proj.weight', 'lm.model.layers.31.mlp.gate_proj.weight', 'lm.model.layers.31.mlp.up_proj.weight', 'lm.model.layers.31.mlp.down_proj.weight', 'lm.model.layers.31.input_layernorm.weight', 'lm.model.layers.31.post_attention_layernorm.weight', 'lm.model.norm.weight', 'lm.lm_head.weight']
+NVIDIA L40S (44 GiB), weights 13.3 GiB
+You're using a LlamaTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+{"encoder_extra_gib_at_batch": 32, "None": 5.07, "8": 1.31}
+{"encoder_extra_gib_at_batch": 64, "None": 10.11, "8": 1.35}
+PTBTokenizer tokenized 2920 tokens at 22038.30 tokens per second.
+PTBTokenizer tokenized 560 tokens at 11078.32 tokens per second.
+{'testlen': 449, 'reflen': 441, 'guess': [449, 401, 353, 305], 'correct': [257, 95, 31, 11]}
+ratio: 1.0181405895668523
+{"chunk=None": {"drafts_per_s": 23.99, "peak_gib": 18.49, "scores": {"caption": {"n": 48, "BLEU-4": 0.1439582180836547, "ROUGE-L": 0.41871248054814925, "CIDEr": 0.5418694221108665}, "coco-qa": {"n": 32, "accuracy": 0.5}, "a-okvqa": {"n": 16, "accuracy": 0.5}}}}
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:567: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.9` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:572: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.6` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+PTBTokenizer tokenized 2920 tokens at 49937.49 tokens per second.
+PTBTokenizer tokenized 559 tokens at 12231.50 tokens per second.
+{'testlen': 448, 'reflen': 440, 'guess': [448, 400, 352, 304], 'correct': [255, 92, 29, 10]}
+ratio: 1.0181818181795042
+{"chunk=8": {"drafts_per_s": 30.46, "peak_gib": 18.5, "scores": {"caption": {"n": 48, "BLEU-4": 0.1372438644795107, "ROUGE-L": 0.41345367609593214, "CIDEr": 0.5221205610833428}, "coco-qa": {"n": 32, "accuracy": 0.5}, "a-okvqa": {"n": 16, "accuracy": 0.5}}, "identical_drafts_vs_unchunked": 0.9583}}
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:567: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.9` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:572: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.6` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+{"fp|chunk=None": {"batch": 32, "ok": true, "drafts_per_s": 29.16, "peak_gib": 18.36}}
+{"fp|chunk=None": {"batch": 64, "ok": true, "drafts_per_s": 31.0, "peak_gib": 23.41}}
+{"fp|chunk=None": {"batch": 80, "ok": false}}
+{"fp|chunk=8": {"batch": 32, "ok": true, "drafts_per_s": 28.89, "peak_gib": 17.15}}
+{"fp|chunk=8": {"batch": 64, "ok": true, "drafts_per_s": 32.7, "peak_gib": 21.0}}
+{"fp|chunk=8": {"batch": 80, "ok": false}}
+{"nested4|chunk=8": {"batch": 32, "ok": true, "drafts_per_s": 15.79, "peak_gib": 16.43}}
+{"nested4|chunk=8": {"batch": 64, "ok": true, "drafts_per_s": 15.33, "peak_gib": 19.55}}
+{"nested4|chunk=8": {"batch": 80, "ok": true, "drafts_per_s": 14.62, "peak_gib": 21.11}}
+{"nested4:w16:g16|chunk=8": {"batch": 32, "ok": true, "drafts_per_s": 8.31, "peak_gib": 15.62}}
+{"nested4:w16:g16|chunk=8": {"batch": 64, "ok": true, "drafts_per_s": 8.2, "peak_gib": 17.95}}
+{"nested4:w16:g16|chunk=8": {"batch": 80, "ok": true, "drafts_per_s": 8.21, "peak_gib": 19.1}}
+SUMMARY {"gpu": "NVIDIA L40S", "weights_gib": 13.29, "chunk": 8, "encoder_peak_gib": {"32": {"None": 5.07, "8": 1.31}, "64": {"None": 10.11, "8": 1.35}}, "quality": {"None": {"drafts_per_s": 23.99, "peak_gib": 18.49, "scores": {"caption": {"n": 48, "BLEU-4": 0.1439582180836547, "ROUGE-L": 0.41871248054814925, "CIDEr": 0.5418694221108665}, "coco-qa": {"n": 32, "accuracy": 0.5}, "a-okvqa": {"n": 16, "accuracy": 0.5}}}, "8": {"drafts_per_s": 30.46, "peak_gib": 18.5, "scores": {"caption": {"n": 48, "BLEU-4": 0.1372438644795107, "ROUGE-L": 0.41345367609593214, "CIDEr": 0.5221205610833428}, "coco-qa": {"n": 32, "accuracy": 0.5}, "a-okvqa": {"n": 16, "accuracy": 0.5}}, "identical_drafts_vs_unchunked": 0.9583}}, "memory": {"fp|chunk=None": {"runs": [{"batch": 32, "ok": true, "drafts_per_s": 29.16, "peak_gib": 18.36}, {"batch": 64, "ok": true, "drafts_per_s": 31.0, "peak_gib": 23.41}, {"batch": 80, "ok": false}], "max_batch": 64, "best_drafts_per_s": 31.0}, "fp|chunk=8": {"runs": [{"batch": 32, "ok": true, "drafts_per_s": 28.89, "peak_gib": 17.15}, {"batch": 64, "ok": true, "drafts_per_s": 32.7, "peak_gib": 21.0}, {"batch": 80, "ok": false}], "max_batch": 64, "best_drafts_per_s": 32.7}, "nested4|chunk=8": {"runs": [{"batch": 32, "ok": true, "drafts_per_s": 15.79, "peak_gib": 16.43}, {"batch": 64, "ok": true, "drafts_per_s": 15.33, "peak_gib": 19.55}, {"batch": 80, "ok": true, "drafts_per_s": 14.62, "peak_gib": 21.11}], "max_batch": 80, "best_drafts_per_s": 15.79}, "nested4:w16:g16|chunk=8": {"runs": [{"batch": 32, "ok": true, "drafts_per_s": 8.31, "peak_gib": 15.62}, {"batch": 64, "ok": true, "drafts_per_s": 8.2, "peak_gib": 17.95}, {"batch": 80, "ok": true, "drafts_per_s": 8.21, "peak_gib": 19.1}], "max_batch": 80, "best_drafts_per_s": 8.31}}}
+INFO:datasets:PyTorch version 2.2.2 available.
+INFO:accelerate.utils.modeling:We will use 90% of the memory on device 0 for storing the model, and 10% for the buffer to avoid OOM. You can set `max_memory` in to a higher value to use more memory (at your own risk).
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:06<00:06,  6.12s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:06<00:00,  3.01s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:06<00:00,  3.47s/it]
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:567: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.9` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`. This was detected when initializing the generation config instance, which means the corresponding file may hold incorrect parameterization and should be fixed.
+  warnings.warn(
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:572: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.6` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`. This was detected when initializing the generation config instance, which means the corresponding file may hold incorrect parameterization and should be fixed.
+  warnings.warn(
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:567: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.9` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:572: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.6` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+INFO:nibabel.global:pixdim[0] (qfac) should be 1 (default) or -1; setting qfac to 1
+<conda>/envs/mindllm/lib/python3.10/site-packages/lightning/pytorch/core/saving.py:191: Found keys that are in the model state dict but not in the checkpoint: ['lm.model.embed_tokens.weight', 'lm.model.layers.0.self_attn.q_proj.weight', 'lm.model.layers.0.self_attn.k_proj.weight', 'lm.model.layers.0.self_attn.v_proj.weight', 'lm.model.layers.0.self_attn.o_proj.weight', 'lm.model.layers.0.mlp.gate_proj.weight', 'lm.model.layers.0.mlp.up_proj.weight', 'lm.model.layers.0.mlp.down_proj.weight', 'lm.model.layers.0.input_layernorm.weight', 'lm.model.layers.0.post_attention_layernorm.weight', 'lm.model.layers.1.self_attn.q_proj.weight', 'lm.model.layers.1.self_attn.k_proj.weight', 'lm.model.layers.1.self_attn.v_proj.weight', 'lm.model.layers.1.self_attn.o_proj.weight', 'lm.model.layers.1.mlp.gate_proj.weight', 'lm.model.layers.1.mlp.up_proj.weight', 'lm.model.layers.1.mlp.down_proj.weight', 'lm.model.layers.1.input_layernorm.weight', 'lm.model.layers.1.post_attention_layernorm.weight', 'lm.model.layers.2.self_attn.q_proj.weight', 'lm.model.layers.2.self_attn.k_proj.weight', 'lm.model.layers.2.self_attn.v_proj.weight', 'lm.model.layers.2.self_attn.o_proj.weight', 'lm.model.layers.2.mlp.gate_proj.weight', 'lm.model.layers.2.mlp.up_proj.weight', 'lm.model.layers.2.mlp.down_proj.weight', 'lm.model.layers.2.input_layernorm.weight', 'lm.model.layers.2.post_attention_layernorm.weight', 'lm.model.layers.3.self_attn.q_proj.weight', 'lm.model.layers.3.self_attn.k_proj.weight', 'lm.model.layers.3.self_attn.v_proj.weight', 'lm.model.layers.3.self_attn.o_proj.weight', 'lm.model.layers.3.mlp.gate_proj.weight', 'lm.model.layers.3.mlp.up_proj.weight', 'lm.model.layers.3.mlp.down_proj.weight', 'lm.model.layers.3.input_layernorm.weight', 'lm.model.layers.3.post_attention_layernorm.weight', 'lm.model.layers.4.self_attn.q_proj.weight', 'lm.model.layers.4.self_attn.k_proj.weight', 'lm.model.layers.4.self_attn.v_proj.weight', 'lm.model.layers.4.self_attn.o_proj.weight', 'lm.model.layers.4.mlp.gate_proj.weight', 'lm.model.layers.4.mlp.up_proj.weight', 'lm.model.layers.4.mlp.down_proj.weight', 'lm.model.layers.4.input_layernorm.weight', 'lm.model.layers.4.post_attention_layernorm.weight', 'lm.model.layers.5.self_attn.q_proj.weight', 'lm.model.layers.5.self_attn.k_proj.weight', 'lm.model.layers.5.self_attn.v_proj.weight', 'lm.model.layers.5.self_attn.o_proj.weight', 'lm.model.layers.5.mlp.gate_proj.weight', 'lm.model.layers.5.mlp.up_proj.weight', 'lm.model.layers.5.mlp.down_proj.weight', 'lm.model.layers.5.input_layernorm.weight', 'lm.model.layers.5.post_attention_layernorm.weight', 'lm.model.layers.6.self_attn.q_proj.weight', 'lm.model.layers.6.self_attn.k_proj.weight', 'lm.model.layers.6.self_attn.v_proj.weight', 'lm.model.layers.6.self_attn.o_proj.weight', 'lm.model.layers.6.mlp.gate_proj.weight', 'lm.model.layers.6.mlp.up_proj.weight', 'lm.model.layers.6.mlp.down_proj.weight', 'lm.model.layers.6.input_layernorm.weight', 'lm.model.layers.6.post_attention_layernorm.weight', 'lm.model.layers.7.self_attn.q_proj.weight', 'lm.model.layers.7.self_attn.k_proj.weight', 'lm.model.layers.7.self_attn.v_proj.weight', 'lm.model.layers.7.self_attn.o_proj.weight', 'lm.model.layers.7.mlp.gate_proj.weight', 'lm.model.layers.7.mlp.up_proj.weight', 'lm.model.layers.7.mlp.down_proj.weight', 'lm.model.layers.7.input_layernorm.weight', 'lm.model.layers.7.post_attention_layernorm.weight', 'lm.model.layers.8.self_attn.q_proj.weight', 'lm.model.layers.8.self_attn.k_proj.weight', 'lm.model.layers.8.self_attn.v_proj.weight', 'lm.model.layers.8.self_attn.o_proj.weight', 'lm.model.layers.8.mlp.gate_proj.weight', 'lm.model.layers.8.mlp.up_proj.weight', 'lm.model.layers.8.mlp.down_proj.weight', 'lm.model.layers.8.input_layernorm.weight', 'lm.model.layers.8.post_attention_layernorm.weight', 'lm.model.layers.9.self_attn.q_proj.weight', 'lm.model.layers.9.self_attn.k_proj.weight', 'lm.model.layers.9.self_attn.v_proj.weight', 'lm.model.layers.9.self_attn.o_proj.weight', 'lm.model.layers.9.mlp.gate_proj.weight', 'lm.model.layers.9.mlp.up_proj.weight', 'lm.model.layers.9.mlp.down_proj.weight', 'lm.model.layers.9.input_layernorm.weight', 'lm.model.layers.9.post_attention_layernorm.weight', 'lm.model.layers.10.self_attn.q_proj.weight', 'lm.model.layers.10.self_attn.k_proj.weight', 'lm.model.layers.10.self_attn.v_proj.weight', 'lm.model.layers.10.self_attn.o_proj.weight', 'lm.model.layers.10.mlp.gate_proj.weight', 'lm.model.layers.10.mlp.up_proj.weight', 'lm.model.layers.10.mlp.down_proj.weight', 'lm.model.layers.10.input_layernorm.weight', 'lm.model.layers.10.post_attention_layernorm.weight', 'lm.model.layers.11.self_attn.q_proj.weight', 'lm.model.layers.11.self_attn.k_proj.weight', 'lm.model.layers.11.self_attn.v_proj.weight', 'lm.model.layers.11.self_attn.o_proj.weight', 'lm.model.layers.11.mlp.gate_proj.weight', 'lm.model.layers.11.mlp.up_proj.weight', 'lm.model.layers.11.mlp.down_proj.weight', 'lm.model.layers.11.input_layernorm.weight', 'lm.model.layers.11.post_attention_layernorm.weight', 'lm.model.layers.12.self_attn.q_proj.weight', 'lm.model.layers.12.self_attn.k_proj.weight', 'lm.model.layers.12.self_attn.v_proj.weight', 'lm.model.layers.12.self_attn.o_proj.weight', 'lm.model.layers.12.mlp.gate_proj.weight', 'lm.model.layers.12.mlp.up_proj.weight', 'lm.model.layers.12.mlp.down_proj.weight', 'lm.model.layers.12.input_layernorm.weight', 'lm.model.layers.12.post_attention_layernorm.weight', 'lm.model.layers.13.self_attn.q_proj.weight', 'lm.model.layers.13.self_attn.k_proj.weight', 'lm.model.layers.13.self_attn.v_proj.weight', 'lm.model.layers.13.self_attn.o_proj.weight', 'lm.model.layers.13.mlp.gate_proj.weight', 'lm.model.layers.13.mlp.up_proj.weight', 'lm.model.layers.13.mlp.down_proj.weight', 'lm.model.layers.13.input_layernorm.weight', 'lm.model.layers.13.post_attention_layernorm.weight', 'lm.model.layers.14.self_attn.q_proj.weight', 'lm.model.layers.14.self_attn.k_proj.weight', 'lm.model.layers.14.self_attn.v_proj.weight', 'lm.model.layers.14.self_attn.o_proj.weight', 'lm.model.layers.14.mlp.gate_proj.weight', 'lm.model.layers.14.mlp.up_proj.weight', 'lm.model.layers.14.mlp.down_proj.weight', 'lm.model.layers.14.input_layernorm.weight', 'lm.model.layers.14.post_attention_layernorm.weight', 'lm.model.layers.15.self_attn.q_proj.weight', 'lm.model.layers.15.self_attn.k_proj.weight', 'lm.model.layers.15.self_attn.v_proj.weight', 'lm.model.layers.15.self_attn.o_proj.weight', 'lm.model.layers.15.mlp.gate_proj.weight', 'lm.model.layers.15.mlp.up_proj.weight', 'lm.model.layers.15.mlp.down_proj.weight', 'lm.model.layers.15.input_layernorm.weight', 'lm.model.layers.15.post_attention_layernorm.weight', 'lm.model.layers.16.self_attn.q_proj.weight', 'lm.model.layers.16.self_attn.k_proj.weight', 'lm.model.layers.16.self_attn.v_proj.weight', 'lm.model.layers.16.self_attn.o_proj.weight', 'lm.model.layers.16.mlp.gate_proj.weight', 'lm.model.layers.16.mlp.up_proj.weight', 'lm.model.layers.16.mlp.down_proj.weight', 'lm.model.layers.16.input_layernorm.weight', 'lm.model.layers.16.post_attention_layernorm.weight', 'lm.model.layers.17.self_attn.q_proj.weight', 'lm.model.layers.17.self_attn.k_proj.weight', 'lm.model.layers.17.self_attn.v_proj.weight', 'lm.model.layers.17.self_attn.o_proj.weight', 'lm.model.layers.17.mlp.gate_proj.weight', 'lm.model.layers.17.mlp.up_proj.weight', 'lm.model.layers.17.mlp.down_proj.weight', 'lm.model.layers.17.input_layernorm.weight', 'lm.model.layers.17.post_attention_layernorm.weight', 'lm.model.layers.18.self_attn.q_proj.weight', 'lm.model.layers.18.self_attn.k_proj.weight', 'lm.model.layers.18.self_attn.v_proj.weight', 'lm.model.layers.18.self_attn.o_proj.weight', 'lm.model.layers.18.mlp.gate_proj.weight', 'lm.model.layers.18.mlp.up_proj.weight', 'lm.model.layers.18.mlp.down_proj.weight', 'lm.model.layers.18.input_layernorm.weight', 'lm.model.layers.18.post_attention_layernorm.weight', 'lm.model.layers.19.self_attn.q_proj.weight', 'lm.model.layers.19.self_attn.k_proj.weight', 'lm.model.layers.19.self_attn.v_proj.weight', 'lm.model.layers.19.self_attn.o_proj.weight', 'lm.model.layers.19.mlp.gate_proj.weight', 'lm.model.layers.19.mlp.up_proj.weight', 'lm.model.layers.19.mlp.down_proj.weight', 'lm.model.layers.19.input_layernorm.weight', 'lm.model.layers.19.post_attention_layernorm.weight', 'lm.model.layers.20.self_attn.q_proj.weight', 'lm.model.layers.20.self_attn.k_proj.weight', 'lm.model.layers.20.self_attn.v_proj.weight', 'lm.model.layers.20.self_attn.o_proj.weight', 'lm.model.layers.20.mlp.gate_proj.weight', 'lm.model.layers.20.mlp.up_proj.weight', 'lm.model.layers.20.mlp.down_proj.weight', 'lm.model.layers.20.input_layernorm.weight', 'lm.model.layers.20.post_attention_layernorm.weight', 'lm.model.layers.21.self_attn.q_proj.weight', 'lm.model.layers.21.self_attn.k_proj.weight', 'lm.model.layers.21.self_attn.v_proj.weight', 'lm.model.layers.21.self_attn.o_proj.weight', 'lm.model.layers.21.mlp.gate_proj.weight', 'lm.model.layers.21.mlp.up_proj.weight', 'lm.model.layers.21.mlp.down_proj.weight', 'lm.model.layers.21.input_layernorm.weight', 'lm.model.layers.21.post_attention_layernorm.weight', 'lm.model.layers.22.self_attn.q_proj.weight', 'lm.model.layers.22.self_attn.k_proj.weight', 'lm.model.layers.22.self_attn.v_proj.weight', 'lm.model.layers.22.self_attn.o_proj.weight', 'lm.model.layers.22.mlp.gate_proj.weight', 'lm.model.layers.22.mlp.up_proj.weight', 'lm.model.layers.22.mlp.down_proj.weight', 'lm.model.layers.22.input_layernorm.weight', 'lm.model.layers.22.post_attention_layernorm.weight', 'lm.model.layers.23.self_attn.q_proj.weight', 'lm.model.layers.23.self_attn.k_proj.weight', 'lm.model.layers.23.self_attn.v_proj.weight', 'lm.model.layers.23.self_attn.o_proj.weight', 'lm.model.layers.23.mlp.gate_proj.weight', 'lm.model.layers.23.mlp.up_proj.weight', 'lm.model.layers.23.mlp.down_proj.weight', 'lm.model.layers.23.input_layernorm.weight', 'lm.model.layers.23.post_attention_layernorm.weight', 'lm.model.layers.24.self_attn.q_proj.weight', 'lm.model.layers.24.self_attn.k_proj.weight', 'lm.model.layers.24.self_attn.v_proj.weight', 'lm.model.layers.24.self_attn.o_proj.weight', 'lm.model.layers.24.mlp.gate_proj.weight', 'lm.model.layers.24.mlp.up_proj.weight', 'lm.model.layers.24.mlp.down_proj.weight', 'lm.model.layers.24.input_layernorm.weight', 'lm.model.layers.24.post_attention_layernorm.weight', 'lm.model.layers.25.self_attn.q_proj.weight', 'lm.model.layers.25.self_attn.k_proj.weight', 'lm.model.layers.25.self_attn.v_proj.weight', 'lm.model.layers.25.self_attn.o_proj.weight', 'lm.model.layers.25.mlp.gate_proj.weight', 'lm.model.layers.25.mlp.up_proj.weight', 'lm.model.layers.25.mlp.down_proj.weight', 'lm.model.layers.25.input_layernorm.weight', 'lm.model.layers.25.post_attention_layernorm.weight', 'lm.model.layers.26.self_attn.q_proj.weight', 'lm.model.layers.26.self_attn.k_proj.weight', 'lm.model.layers.26.self_attn.v_proj.weight', 'lm.model.layers.26.self_attn.o_proj.weight', 'lm.model.layers.26.mlp.gate_proj.weight', 'lm.model.layers.26.mlp.up_proj.weight', 'lm.model.layers.26.mlp.down_proj.weight', 'lm.model.layers.26.input_layernorm.weight', 'lm.model.layers.26.post_attention_layernorm.weight', 'lm.model.layers.27.self_attn.q_proj.weight', 'lm.model.layers.27.self_attn.k_proj.weight', 'lm.model.layers.27.self_attn.v_proj.weight', 'lm.model.layers.27.self_attn.o_proj.weight', 'lm.model.layers.27.mlp.gate_proj.weight', 'lm.model.layers.27.mlp.up_proj.weight', 'lm.model.layers.27.mlp.down_proj.weight', 'lm.model.layers.27.input_layernorm.weight', 'lm.model.layers.27.post_attention_layernorm.weight', 'lm.model.layers.28.self_attn.q_proj.weight', 'lm.model.layers.28.self_attn.k_proj.weight', 'lm.model.layers.28.self_attn.v_proj.weight', 'lm.model.layers.28.self_attn.o_proj.weight', 'lm.model.layers.28.mlp.gate_proj.weight', 'lm.model.layers.28.mlp.up_proj.weight', 'lm.model.layers.28.mlp.down_proj.weight', 'lm.model.layers.28.input_layernorm.weight', 'lm.model.layers.28.post_attention_layernorm.weight', 'lm.model.layers.29.self_attn.q_proj.weight', 'lm.model.layers.29.self_attn.k_proj.weight', 'lm.model.layers.29.self_attn.v_proj.weight', 'lm.model.layers.29.self_attn.o_proj.weight', 'lm.model.layers.29.mlp.gate_proj.weight', 'lm.model.layers.29.mlp.up_proj.weight', 'lm.model.layers.29.mlp.down_proj.weight', 'lm.model.layers.29.input_layernorm.weight', 'lm.model.layers.29.post_attention_layernorm.weight', 'lm.model.layers.30.self_attn.q_proj.weight', 'lm.model.layers.30.self_attn.k_proj.weight', 'lm.model.layers.30.self_attn.v_proj.weight', 'lm.model.layers.30.self_attn.o_proj.weight', 'lm.model.layers.30.mlp.gate_proj.weight', 'lm.model.layers.30.mlp.up_proj.weight', 'lm.model.layers.30.mlp.down_proj.weight', 'lm.model.layers.30.input_layernorm.weight', 'lm.model.layers.30.post_attention_layernorm.weight', 'lm.model.layers.31.self_attn.q_proj.weight', 'lm.model.layers.31.self_attn.k_proj.weight', 'lm.model.layers.31.self_attn.v_proj.weight', 'lm.model.layers.31.self_attn.o_proj.weight', 'lm.model.layers.31.mlp.gate_proj.weight', 'lm.model.layers.31.mlp.up_proj.weight', 'lm.model.layers.31.mlp.down_proj.weight', 'lm.model.layers.31.input_layernorm.weight', 'lm.model.layers.31.post_attention_layernorm.weight', 'lm.model.norm.weight', 'lm.lm_head.weight']
+NVIDIA L40S (44 GiB), weights 13.3 GiB
+You're using a LlamaTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+{"encoder_extra_gib_at_batch": 16, "None": 2.54, "8": 1.29}
+{"encoder_extra_gib_at_batch": 32, "None": 5.07, "8": 1.31}
+{"encoder_extra_gib_at_batch": 64, "None": 10.12, "8": 1.35}
+{"encoder_extra_gib_at_batch": 128, "None": 20.21, "8": 1.43}
+PTBTokenizer tokenized 46797 tokens at 559952.23 tokens per second.
+PTBTokenizer tokenized 9079 tokens at 151056.26 tokens per second.
+{'testlen': 7383, 'reflen': 7323, 'guess': [7383, 6615, 5847, 5079], 'correct': [4221, 1635, 595, 255]}
+ratio: 1.008193363375528
+{"chunk=None": {"drafts_per_s": 33.99, "peak_gib": 18.8, "scores": {"caption": {"n": 768, "BLEU-4": 0.16391891015847582, "ROUGE-L": 0.4198186690230958, "CIDEr": 0.4291291110777436}, "coco-qa": {"n": 512, "accuracy": 0.48046875}, "a-okvqa": {"n": 256, "accuracy": 0.5}}}}
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:567: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.9` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:572: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.6` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+PTBTokenizer tokenized 46797 tokens at 506020.70 tokens per second.
+PTBTokenizer tokenized 9095 tokens at 140206.18 tokens per second.
+{'testlen': 7405, 'reflen': 7344, 'guess': [7405, 6637, 5869, 5101], 'correct': [4216, 1620, 581, 246]}
+ratio: 1.0083061002177276
+{"chunk=8": {"drafts_per_s": 34.0, "peak_gib": 18.8, "scores": {"caption": {"n": 768, "BLEU-4": 0.1604917215653402, "ROUGE-L": 0.4182540325023984, "CIDEr": 0.42721201187820607}, "coco-qa": {"n": 512, "accuracy": 0.482421875}, "a-okvqa": {"n": 256, "accuracy": 0.5}}, "identical_drafts_vs_unchunked": 0.9368}}
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:567: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.9` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+<conda>/envs/mindllm/lib/python3.10/site-packages/transformers/generation/configuration_utils.py:572: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.6` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+{"fp|chunk=None": {"batch": 32, "ok": true, "drafts_per_s": 28.39, "peak_gib": 18.36}}
+{"fp|chunk=None": {"batch": 64, "ok": true, "drafts_per_s": 32.19, "peak_gib": 23.41}}
+{"fp|chunk=None": {"batch": 80, "ok": false}}
+{"fp|chunk=8": {"batch": 32, "ok": true, "drafts_per_s": 28.09, "peak_gib": 17.15}}
+{"fp|chunk=8": {"batch": 64, "ok": true, "drafts_per_s": 32.01, "peak_gib": 21.0}}
+{"fp|chunk=8": {"batch": 80, "ok": false}}
+{"nested4|chunk=8": {"batch": 32, "ok": true, "drafts_per_s": 16.14, "peak_gib": 16.42}}
+{"nested4|chunk=8": {"batch": 64, "ok": true, "drafts_per_s": 15.29, "peak_gib": 19.55}}
+{"nested4|chunk=8": {"batch": 80, "ok": true, "drafts_per_s": 14.59, "peak_gib": 21.11}}
+{"nested4|chunk=8": {"batch": 96, "ok": false}}
+{"nested4:w16:g16|chunk=8": {"batch": 32, "ok": true, "drafts_per_s": 8.09, "peak_gib": 15.62}}
+{"nested4:w16:g16|chunk=8": {"batch": 64, "ok": true, "drafts_per_s": 7.99, "peak_gib": 17.94}}
+{"nested4:w16:g16|chunk=8": {"batch": 80, "ok": true, "drafts_per_s": 8.0, "peak_gib": 19.1}}
+{"nested4:w16:g16|chunk=8": {"batch": 96, "ok": true, "drafts_per_s": 7.46, "peak_gib": 20.26}}
+{"nested4:w16:g16|chunk=8": {"batch": 128, "ok": true, "drafts_per_s": 7.08, "peak_gib": 22.6}}
+{"nested4:w16:g16|chunk=8": {"batch": 160, "ok": false}}
+SUMMARY {"gpu": "NVIDIA L40S", "weights_gib": 13.29, "chunk": 8, "encoder_peak_gib": {"16": {"None": 2.54, "8": 1.29}, "32": {"None": 5.07, "8": 1.31}, "64": {"None": 10.12, "8": 1.35}, "128": {"None": 20.21, "8": 1.43}}, "quality": {"None": {"drafts_per_s": 33.99, "peak_gib": 18.8, "scores": {"caption": {"n": 768, "BLEU-4": 0.16391891015847582, "ROUGE-L": 0.4198186690230958, "CIDEr": 0.4291291110777436}, "coco-qa": {"n": 512, "accuracy": 0.48046875}, "a-okvqa": {"n": 256, "accuracy": 0.5}}}, "8": {"drafts_per_s": 34.0, "peak_gib": 18.8, "scores": {"caption": {"n": 768, "BLEU-4": 0.1604917215653402, "ROUGE-L": 0.4182540325023984, "CIDEr": 0.42721201187820607}, "coco-qa": {"n": 512, "accuracy": 0.482421875}, "a-okvqa": {"n": 256, "accuracy": 0.5}}, "identical_drafts_vs_unchunked": 0.9368}}, "memory": {"fp|chunk=None": {"runs": [{"batch": 32, "ok": true, "drafts_per_s": 28.39, "peak_gib": 18.36}, {"batch": 64, "ok": true, "drafts_per_s": 32.19, "peak_gib": 23.41}, {"batch": 80, "ok": false}], "max_batch": 64, "best_drafts_per_s": 32.19}, "fp|chunk=8": {"runs": [{"batch": 32, "ok": true, "drafts_per_s": 28.09, "peak_gib": 17.15}, {"batch": 64, "ok": true, "drafts_per_s": 32.01, "peak_gib": 21.0}, {"batch": 80, "ok": false}], "max_batch": 64, "best_drafts_per_s": 32.01}, "nested4|chunk=8": {"runs": [{"batch": 32, "ok": true, "drafts_per_s": 16.14, "peak_gib": 16.42}, {"batch": 64, "ok": true, "drafts_per_s": 15.29, "peak_gib": 19.55}, {"batch": 80, "ok": true, "drafts_per_s": 14.59, "peak_gib": 21.11}, {"batch": 96, "ok": false}], "max_batch": 80, "best_drafts_per_s": 16.14}, "nested4:w16:g16|chunk=8": {"runs": [{"batch": 32, "ok": true, "drafts_per_s": 8.09, "peak_gib": 15.62}, {"batch": 64, "ok": true, "drafts_per_s": 7.99, "peak_gib": 17.94}, {"batch": 80, "ok": true, "drafts_per_s": 8.0, "peak_gib": 19.1}, {"batch": 96, "ok": true, "drafts_per_s": 7.46, "peak_gib": 20.26}, {"batch": 128, "ok": true, "drafts_per_s": 7.08, "peak_gib": 22.6}, {"batch": 160, "ok": false}], "max_batch": 128, "best_drafts_per_s": 8.09}}}

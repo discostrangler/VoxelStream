@@ -1,10 +1,103 @@
 {
-  "contract": "Each page is a web component. The shell mounts it under #view-page and sets el.routeArg to the full hash (e.g. report-73501fdd). Pages load their own data through lib/ns-page.js load() and link to each other only with #hash routes.",
-  "pages": [
-    {"route": "kafka", "prefix": "kafka-", "nav": "Kafka cluster", "name": "Kafka", "tag": "ns-page-kafka", "src": "kafka.js", "version": "1.0.0", "data": ["kafka", "lake"]},
-    {"route": "spark", "nav": "Spark streaming", "name": "Spark", "tag": "ns-page-spark", "src": "spark.js", "version": "1.0.0", "data": ["lake", "kafka"]},
-    {"route": "lake", "nav": "Delta Lake", "name": "Lakehouse", "tag": "ns-page-lake", "src": "lake.js", "version": "1.0.0", "data": ["lake"]},
-    {"route": "reports", "prefix": "report-", "nav": "Reports", "name": "Reports", "tag": "ns-page-reports", "src": "reports.js", "version": "1.0.0", "data": ["demo", "lake", "kafka", "scans"]},
-    {"route": "reliability", "nav": "Reliability", "name": "Reliability", "tag": "ns-page-reliability", "src": "reliability.js", "version": "1.0.0", "data": ["lake", "demo"]}
-  ]
+ "contract": "Each page is a web component. The shell mounts it under #view-page and sets el.routeArg to the full hash (e.g. report-73501fdd). Pages load their own data through lib/ns-page.js load() and link to each other only with #hash routes.",
+ "pages": [
+  {
+   "route": "flow",
+   "prefix": "flow-",
+   "nav": "Event pipeline",
+   "name": "Workflow",
+   "tag": "ns-page-flow",
+   "src": "flow.js",
+   "version": "1.0.0",
+   "data": [
+    "workflow"
+   ]
+  },
+  {
+   "route": "desk",
+   "prefix": "desk-",
+   "nav": "Review desk",
+   "name": "Review desk",
+   "tag": "ns-page-desk",
+   "src": "desk.js",
+   "version": "1.0.0",
+   "data": [
+    "desk (artifact only)"
+   ]
+  },
+  {
+   "route": "review",
+   "nav": "Review stats",
+   "name": "Review",
+   "tag": "ns-page-review",
+   "src": "review.js",
+   "version": "1.0.0",
+   "data": [
+    "workflow"
+   ]
+  },
+  {
+   "route": "kafka",
+   "prefix": "kafka-",
+   "nav": "Kafka cluster",
+   "name": "Kafka",
+   "tag": "ns-page-kafka",
+   "src": "kafka.js",
+   "version": "1.0.0",
+   "data": [
+    "kafka",
+    "lake"
+   ]
+  },
+  {
+   "route": "spark",
+   "nav": "Spark streaming",
+   "name": "Spark",
+   "tag": "ns-page-spark",
+   "src": "spark.js",
+   "version": "1.0.0",
+   "data": [
+    "lake",
+    "kafka"
+   ]
+  },
+  {
+   "route": "lake",
+   "nav": "Delta Lake",
+   "name": "Lakehouse",
+   "tag": "ns-page-lake",
+   "src": "lake.js",
+   "version": "1.0.0",
+   "data": [
+    "lake"
+   ]
+  },
+  {
+   "route": "reports",
+   "prefix": "report-",
+   "nav": "Reports",
+   "name": "Reports",
+   "tag": "ns-page-reports",
+   "src": "reports.js",
+   "version": "1.0.0",
+   "data": [
+    "demo",
+    "lake",
+    "kafka",
+    "scans"
+   ]
+  },
+  {
+   "route": "reliability",
+   "nav": "Reliability",
+   "name": "Reliability",
+   "tag": "ns-page-reliability",
+   "src": "reliability.js",
+   "version": "1.0.0",
+   "data": [
+    "lake",
+    "demo"
+   ]
+  }
+ ]
 }

@@ -1,0 +1,243 @@
+{
+ "requests": [
+  {
+   "subject": 1,
+   "split": "test",
+   "sample": "sample000000000",
+   "task": "coco-caption",
+   "chat_idx": 0
+  },
+  {
+   "subject": 1,
+   "split": "test",
+   "sample": "sample000000001",
+   "task": "coco-caption",
+   "chat_idx": 0
+  },
+  {
+   "subject": 1,
+   "split": "test",
+   "sample": "sample000000002",
+   "task": "coco-caption",
+   "chat_idx": 0
+  },
+  {
+   "subject": 1,
+   "split": "test",
+   "sample": "sample000000003",
+   "task": "coco-caption",
+   "chat_idx": 0
+  },
+  {
+   "subject": 1,
+   "split": "test",
+   "sample": "sample000000001",
+   "task": "coco-qa",
+   "chat_idx": 0
+  },
+  {
+   "subject": 1,
+   "split": "test",
+   "sample": "sample000000001",
+   "task": "coco-qa",
+   "chat_idx": 1
+  },
+  {
+   "subject": 1,
+   "split": "test",
+   "sample": "sample000000005",
+   "task": "a-okvqa",
+   "chat_idx": 0
+  },
+  {
+   "subject": 1,
+   "split": "test",
+   "sample": "sample000000005",
+   "task": "a-okvqa",
+   "chat_idx": 1
+  }
+ ],
+ "max_new_tokens": 96,
+ "specs": {
+  "fp": {
+   "seconds": 7.5,
+   "drafts": [
+    "A giraffe standing in a field of grass.",
+    "A small boat is docked at a pier.",
+    "A person flying a kite in a field.",
+    "A kitchen with a stove, refrigerator, and sink.",
+    "airplane",
+    "airplane",
+    "A.",
+    "D."
+   ],
+   "teacher_forced_top1": 1.0
+  },
+  "nested4": {
+   "seconds": 9.4,
+   "drafts": [
+    "A giraffe standing in a field of grass.",
+    "A small boat is docked at a pier.",
+    "A person is flying a kite in the sky.",
+    "A kitchen with a stove, refrigerator, and sink.",
+    "airplane",
+    "airplane",
+    "A.",
+    "D."
+   ],
+   "bytes": {
+    "quantized": 146800640,
+    "window": 423624704,
+    "total": 570425344,
+    "dynamic_equivalent": 960495616
+   },
+   "quantized_tokens_layer0": 128,
+   "window_tokens_layer0": 101,
+   "exact_match": 0.875,
+   "first_divergence": [
+    null,
+    null,
+    2,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "teacher_forced_top1": 0.9839,
+   "bytes_teacher_forced": {
+    "quantized": 146800640,
+    "window": 423624704,
+    "total": 570425344,
+    "dynamic_equivalent": 960495616
+   }
+  },
+  "nested4:w16:g16": {
+   "seconds": 11.8,
+   "drafts": [
+    "A giraffe standing in a field of grass.",
+    "A small boat is docked at a pier.",
+    "A person flying a kite in a field.",
+    "A kitchen with a stove, refrigerator, and sink.",
+    "airplane",
+    "airplane",
+    "A.",
+    "D."
+   ],
+   "bytes": {
+    "quantized": 279445504,
+    "window": 88080384,
+    "total": 367525888,
+    "dynamic_equivalent": 960495616
+   },
+   "quantized_tokens_layer0": 208,
+   "window_tokens_layer0": 21,
+   "exact_match": 1.0,
+   "first_divergence": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "teacher_forced_top1": 1.0,
+   "bytes_teacher_forced": {
+    "quantized": 279445504,
+    "window": 88080384,
+    "total": 367525888,
+    "dynamic_equivalent": 960495616
+   }
+  },
+  "nested4:w16:g16:k2": {
+   "seconds": 16.2,
+   "drafts": [
+    "A giraffe standing in a field of grass.",
+    "A small boat is docked at a pier.",
+    "A person flying a kite in a field.",
+    "A kitchen with a stove and refrigerator.",
+    "airplane",
+    "airplane",
+    "A.",
+    "D."
+   ],
+   "bytes": {
+    "quantized": 279445504,
+    "window": 75497472,
+    "total": 354942976,
+    "dynamic_equivalent": 947912704
+   },
+   "quantized_tokens_layer0": 208,
+   "window_tokens_layer0": 18,
+   "exact_match": 0.875,
+   "first_divergence": [
+    13,
+    13,
+    13,
+    6,
+    13,
+    13,
+    13,
+    13
+   ],
+   "teacher_forced_top1": 0.9839,
+   "bytes_teacher_forced": {
+    "quantized": 279445504,
+    "window": 88080384,
+    "total": 367525888,
+    "dynamic_equivalent": 960495616
+   }
+  },
+  "nested2:w16:g16": {
+   "seconds": 16.7,
+   "drafts": [
+    "A giraffe standing in a field.",
+    "A small boat is docked at a pier.",
+    "A man flying a kite in a field.",
+    "A kitchen with a stove, sink, and refrigerator.",
+    "airplane",
+    "airplane",
+    "A.",
+    "D."
+   ],
+   "bytes": {
+    "quantized": 170393600,
+    "window": 88080384,
+    "total": 258473984,
+    "dynamic_equivalent": 960495616
+   },
+   "quantized_tokens_layer0": 208,
+   "window_tokens_layer0": 21,
+   "exact_match": 0.625,
+   "first_divergence": [
+    8,
+    null,
+    1,
+    7,
+    null,
+    null,
+    null,
+    null
+   ],
+   "teacher_forced_top1": 0.9677,
+   "bytes_teacher_forced": {
+    "quantized": 170393600,
+    "window": 88080384,
+    "total": 258473984,
+    "dynamic_equivalent": 960495616
+   }
+  }
+ },
+ "prompt_tokens": [
+  171,
+  171,
+  171,
+  171,
+  176,
+  180,
+  212,
+  214
+ ]
+}

@@ -162,3 +162,49 @@ Bursts: 1,000 / 5,000 / 10,000 requests stored at 41.4 / 86.1 / 93.3 reports/s, 
   (~110/s, §1 row 5). Generation ran at ~109 drafts/s during the 10,000 burst while storage ran at ~93:
   the lake writer is the next limit. Not measured beyond 2 GPUs (cluster limit: 2 GPUs per user).
 
+
+## 6. Generation memory experiments (one L40S, Shashwat Saket)
+
+GPU memory was capped at 24 GiB in software to imitate a smaller card; all on an NVIDIA L40S, so the drafts/s
+are not comparable to the H100 numbers above. 1,536 requests (768 captions, 512 COCO-QA, 256 A-OKVQA), batch 32.
+Every knob is **off by default** (`hpc/env.sh` lists them); the published runs above used none of them.
+
+| knob (SLURM job, results) | drafts/s | peak GiB | caption CIDEr | COCO-QA / A-OKVQA | effect |
+|---|---|---|---|---|---|
+| none (25966669) | 33.7 | 18.8 | 0.429 | 48.0% / 50.0% | baseline |
+| fMRI encoder in chunks of 8 (25969487, `bench/out/encoder_chunk_gpu/`) | 34.0 | 18.8 | 0.427 | 48.2% / 50.0% | encoder peak at batch 128: 20.2 → 1.4 GiB |
+| prefill logits for the last position only (25971625, `bench/out/last_logits_gpu/`) | 34.3 | 18.0 | 0.427 | 48.2% / 50.0% | drafts identical with it on and off |
+| `expandable_segments` allocator (25975421, `bench/out/alloc_gpu/`) | — | — | — | — | largest batch under the cap: 64 → 96 (fp) |
+| 4-bit KV cache, `nested4` (25966669, `bench/out/kvquant_gpu/`) | 20.9 | 18.4 | 0.419 | 48.0% / 50.0% | 84.6% of drafts identical to fp |
+| 4-bit KV cache, `nested4:w16:g16` | 11.7 | 18.4 | 0.416 | 48.0% / 50.0% | 85.1% identical |
+| 2-bit KV cache, `nested2:w16:g16` | 10.1 | 18.4 | 0.381 | 48.0% / 50.0% | 52.8% identical |
+
+- **KV-cache quantization does not pay off here.** It lets a larger batch fit under the cap (up to 128 vs 64),
+  but every decode step dequantizes the whole cached prefix (no fused kernel), so throughput drops 2–4× and
+  the best quantized run (16.1 drafts/s) stays below fp at batch 64 (32.4). Captions lose a little; the QA
+  tasks do not change. It needs [hiq-serve](pipeline/kvquant.py) (`HIQ_SERVE`), which is not vendored here.
+- **Encoder chunking and last-position logits** save memory at no cost in speed or quality and are the ones
+  worth switching on for a smaller GPU. Neither was re-measured on the H100.
+- The scan control holds with the quantized cache too: with another scan, CIDEr falls to 0.058 for fp and
+  for `nested4:w16:g16` alike.
+
+## 7. Human review (Shashwat Saket)
+
+A draft goes to **NEEDS_REVIEW** instead of the lake when it is empty or repetitive, when its scan was
+uploaded through the review app (no answer key), or when it falls in a random audit sample
+(`NS_REVIEW_SAMPLE_PCT`, 0 by default). A reviewer approves, edits (the edited text is stored, the model's
+draft is kept beside it), rejects (DEAD, stage "review"), or sends the study back to the GPU with a fresh
+retry budget (also for a dead study; at most 3 times). Five new events (`ReviewRequested`, `ReviewApproved`,
+`ReviewEdited`, `ReviewRejected`, `StudyRequeued`) go through the same state machine and accounting.
+`events/review.py learn` turns reviewer decisions into a policy suggestion and the edits into a feedback set.
+
+- **Real model, one L40S, 300 requests** (SLURM 26022192, `bench/out/review_l40s/`), 15% audit sampling,
+  every 9th GPU pass failing, every 40th draft blanked, 17 bad uploads, decisions made by a **simulated
+  reviewer** (`events/review.py`): PASS. 281 reports, 0 duplicate rows, 0 broken causation links; 56 reviews
+  (29 approved, 22 edited, 2 rejected, 3 requeued and then completed), all 3 blanked drafts caught,
+  0 flagged drafts stored without a decision.
+- **Review app** (`events/review_app.py`, standard-library HTTP server; `events/serve.py` runs it with the whole
+  stack): clinicians upload a scan (.npy or text), read the draft and decide. Token sign-in, same-origin header
+  check; uploads with the wrong voxel count, NaN or constant values, an unknown subject, or a question missing
+  are refused before Kafka. `serve.py --public` also opens a Cloudflare quick tunnel; it is off by default.
+  End-to-end test (`events/tests/app_e2e.py`): 17 / 17 checks.

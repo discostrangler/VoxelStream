@@ -1,0 +1,264 @@
+{
+ "gpu": "NVIDIA L40S",
+ "gpu_gib": 44.4,
+ "n_requests": 1536,
+ "batch": 32,
+ "quality": {
+  "fp|right": {
+   "seconds": 45.6,
+   "drafts_per_s": 33.68,
+   "peak_gib": 18.8,
+   "scores": {
+    "caption": {
+     "n": 768,
+     "BLEU-4": 0.16391891015847582,
+     "ROUGE-L": 0.4198186690230958,
+     "CIDEr": 0.4291291110777436
+    },
+    "coco-qa": {
+     "n": 512,
+     "accuracy": 0.48046875
+    },
+    "a-okvqa": {
+     "n": 256,
+     "accuracy": 0.5
+    }
+   }
+  },
+  "fp|wrong": {
+   "seconds": 45.1,
+   "drafts_per_s": 34.06,
+   "peak_gib": 18.8,
+   "scores": {
+    "caption": {
+     "n": 768,
+     "BLEU-4": 0.043295236519649886,
+     "ROUGE-L": 0.30159149668180857,
+     "CIDEr": 0.05760708732645928
+    },
+    "coco-qa": {
+     "n": 512,
+     "accuracy": 0.3203125
+    },
+    "a-okvqa": {
+     "n": 256,
+     "accuracy": 0.45703125
+    }
+   }
+  },
+  "nested4:w16:g16|right": {
+   "seconds": 131.3,
+   "drafts_per_s": 11.7,
+   "peak_gib": 18.4,
+   "scores": {
+    "caption": {
+     "n": 768,
+     "BLEU-4": 0.16311085064147707,
+     "ROUGE-L": 0.42006855381674746,
+     "CIDEr": 0.4157820050188524
+    },
+    "coco-qa": {
+     "n": 512,
+     "accuracy": 0.48046875
+    },
+    "a-okvqa": {
+     "n": 256,
+     "accuracy": 0.5
+    }
+   },
+   "exact_match_vs_fp": 0.8509
+  },
+  "nested4:w16:g16|wrong": {
+   "seconds": 130.8,
+   "drafts_per_s": 11.75,
+   "peak_gib": 18.4,
+   "scores": {
+    "caption": {
+     "n": 768,
+     "BLEU-4": 0.045637200516200696,
+     "ROUGE-L": 0.30089123982732896,
+     "CIDEr": 0.057955171256253914
+    },
+    "coco-qa": {
+     "n": 512,
+     "accuracy": 0.3203125
+    },
+    "a-okvqa": {
+     "n": 256,
+     "accuracy": 0.45703125
+    }
+   }
+  },
+  "nested4|right": {
+   "seconds": 73.6,
+   "drafts_per_s": 20.88,
+   "peak_gib": 18.4,
+   "scores": {
+    "caption": {
+     "n": 768,
+     "BLEU-4": 0.16165902909623747,
+     "ROUGE-L": 0.41568368338034983,
+     "CIDEr": 0.41914345305776574
+    },
+    "coco-qa": {
+     "n": 512,
+     "accuracy": 0.48046875
+    },
+    "a-okvqa": {
+     "n": 256,
+     "accuracy": 0.5
+    }
+   },
+   "exact_match_vs_fp": 0.8457
+  },
+  "nested4:w16:g16:k2|right": {
+   "seconds": 126.7,
+   "drafts_per_s": 12.12,
+   "peak_gib": 18.4,
+   "scores": {
+    "caption": {
+     "n": 768,
+     "BLEU-4": 0.1512640411655299,
+     "ROUGE-L": 0.4129149021756661,
+     "CIDEr": 0.38714613223890204
+    },
+    "coco-qa": {
+     "n": 512,
+     "accuracy": 0.48046875
+    },
+    "a-okvqa": {
+     "n": 256,
+     "accuracy": 0.5
+    }
+   },
+   "exact_match_vs_fp": 0.5514
+  },
+  "nested2:w16:g16|right": {
+   "seconds": 152.7,
+   "drafts_per_s": 10.06,
+   "peak_gib": 18.4,
+   "scores": {
+    "caption": {
+     "n": 768,
+     "BLEU-4": 0.15073643797141878,
+     "ROUGE-L": 0.4135543557378926,
+     "CIDEr": 0.3805055014008687
+    },
+    "coco-qa": {
+     "n": 512,
+     "accuracy": 0.48046875
+    },
+    "a-okvqa": {
+     "n": 256,
+     "accuracy": 0.5
+    }
+   },
+   "exact_match_vs_fp": 0.528
+  }
+ },
+ "memory_cap_gib": 24,
+ "memory": {
+  "fp": {
+   "runs": [
+    {
+     "batch": 16,
+     "ok": true,
+     "drafts_per_s": 20.15,
+     "peak_gib": 15.83
+    },
+    {
+     "batch": 32,
+     "ok": true,
+     "drafts_per_s": 28.09,
+     "peak_gib": 18.36
+    },
+    {
+     "batch": 48,
+     "ok": true,
+     "drafts_per_s": 27.53,
+     "peak_gib": 20.88
+    },
+    {
+     "batch": 64,
+     "ok": true,
+     "drafts_per_s": 31.89,
+     "peak_gib": 23.41
+    },
+    {
+     "batch": 80,
+     "ok": false
+    }
+   ],
+   "max_batch": 64,
+   "best_drafts_per_s": 31.89
+  },
+  "nested4:w16:g16": {
+   "runs": [
+    {
+     "batch": 16,
+     "ok": true,
+     "drafts_per_s": 9.53,
+     "peak_gib": 15.83
+    },
+    {
+     "batch": 32,
+     "ok": true,
+     "drafts_per_s": 8.08,
+     "peak_gib": 18.36
+    },
+    {
+     "batch": 48,
+     "ok": true,
+     "drafts_per_s": 7.92,
+     "peak_gib": 20.88
+    },
+    {
+     "batch": 64,
+     "ok": true,
+     "drafts_per_s": 7.98,
+     "peak_gib": 23.41
+    },
+    {
+     "batch": 80,
+     "ok": false
+    }
+   ],
+   "max_batch": 64,
+   "best_drafts_per_s": 9.53
+  },
+  "nested2:w16:g16": {
+   "runs": [
+    {
+     "batch": 16,
+     "ok": true,
+     "drafts_per_s": 10.67,
+     "peak_gib": 15.83
+    },
+    {
+     "batch": 32,
+     "ok": true,
+     "drafts_per_s": 9.21,
+     "peak_gib": 18.36
+    },
+    {
+     "batch": 48,
+     "ok": true,
+     "drafts_per_s": 8.56,
+     "peak_gib": 20.88
+    },
+    {
+     "batch": 64,
+     "ok": true,
+     "drafts_per_s": 8.38,
+     "peak_gib": 23.41
+    },
+    {
+     "batch": 80,
+     "ok": false
+    }
+   ],
+   "max_batch": 64,
+   "best_drafts_per_s": 10.67
+  }
+ }
+}
