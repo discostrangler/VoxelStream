@@ -8,7 +8,7 @@ review app all read a well-formed catalog:
     store/references.parquet         grading answers + question id (json)
     store/prompts.pkl                {task: {"subject_S-split-sample": [chat record, ...]}} (review app)
 Run inside the image (repo mounted at /app):
-    docker compose -f deploy/homelab/docker-compose.yml run --rm --no-deps worker \
+    docker compose -f deploy/homelab/docker-compose.yml run --rm --no-deps tools \
         python deploy/homelab/seed_demo_store.py
 Only for plumbing tests; the real pilot uses prepare_scans.py on the NSD data.
 """

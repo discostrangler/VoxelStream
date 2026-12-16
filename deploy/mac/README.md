@@ -46,21 +46,21 @@ tail -f .setup/worker.log    # "ready" line carries gpu:"mps" and load_seconds
 ## Drive it end to end
 
 ```bash
-# 1) homelab: the dry-run CPU worker must not race the Mac for jobs
-docker compose -f deploy/homelab/docker-compose.yml stop worker
-
-# 2) Mac: push the real catalog back (validator/lake read the store), then restart the validator
+# 1) Mac: push the real catalog back (validator/lake read the store), then restart the validator
 #    (Spark jobs load the catalog once at start)
 rsync -az --delete store/ pxndey@100.114.195.10:/storage/pxndey/srv/neurostream/store/
 ssh pxndey@100.114.195.10 'cd srv/neurostream && docker compose -f deploy/homelab/docker-compose.yml restart validator'
 
-# 3) homelab: reel in real NSD studies (subject 1) and watch them complete
+# 2) homelab: reel in real NSD studies (subject 1) and watch them complete
 cd /storage/pxndey/srv/neurostream
-docker compose -f deploy/homelab/docker-compose.yml run --rm replay \
+docker compose -f deploy/homelab/docker-compose.yml run --rm tools \
     python pipeline/replay.py --topic uploads --subjects 1 --count 20 --rate 1 --log /app/runs/mac.jsonl
-docker compose -f deploy/homelab/docker-compose.yml run --rm accounting python events/accounting.py \
+docker compose -f deploy/homelab/docker-compose.yml run --rm tools python events/accounting.py \
     --log /app/runs/mac.jsonl --wait 1800 --out /app/runs/mac-accounting.json
 ```
+
+The homelab's default stack has no CPU worker — the Mac is the only consumer of `draft.jobs`.
+If you enabled the smoke-test worker (`--profile demo worker-dry-run`), stop it first.
 
 ## Live demo (one real scan)
 
@@ -79,7 +79,7 @@ Through the pipeline (homelab replay → Mac worker → review app):
 
 ```bash
 # homelab
-docker compose -f deploy/homelab/docker-compose.yml run --rm replay \
+docker compose -f deploy/homelab/docker-compose.yml run --rm tools \
     python pipeline/replay.py --topic uploads --items /app/demo/mac_live/items.parquet --log /app/runs/live.jsonl
 ```
 

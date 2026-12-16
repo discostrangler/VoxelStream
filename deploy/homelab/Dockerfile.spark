@@ -1,4 +1,4 @@
-# CPU services for NeuroStream (the three Spark jobs, retry relay, dry-run worker, replay, accounting).
+# CPU services for NeuroStream (the three Spark jobs, retry relay, review app and one-off tools).
 # Mirrors the pins in envs/neurostream-spark.yml; Java = Debian bookworm JRE 17 (Spark 4.0 supports 17/21).
 FROM python:3.11-slim-bookworm
 
