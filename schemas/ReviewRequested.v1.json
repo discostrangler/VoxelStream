@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReviewRequested",
+  "x-producer": "orchestrator",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "flags",
+    "reason"
+  ],
+  "properties": {
+    "reason": {
+      "type": "string"
+    },
+    "flags": {
+      "type": "array"
+    },
+    "draft": {
+      "type": "string"
+    }
+  }
+}

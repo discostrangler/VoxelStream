@@ -1,68 +1,0 @@
-WARNING: Using incubator modules: jdk.incubator.vector
-:: loading settings :: url = jar:file:<conda>/envs/neurostream-spark/lib/python3.11/site-packages/pyspark/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
-Ivy Default Cache set to: <repo>/tools/ivy/cache
-The jars for the packages stored in: <repo>/tools/ivy/jars
-io.delta#delta-spark_2.13 added as a dependency
-org.apache.spark#spark-sql-kafka-0-10_2.13 added as a dependency
-:: resolving dependencies :: org.apache.spark#spark-submit-parent-1da30764-4a40-4d64-9bfc-9cdfdcaff336;1.0
-	confs: [default]
-	found io.delta#delta-spark_2.13;4.0.0 in central
-	found io.delta#delta-storage;4.0.0 in central
-	found org.antlr#antlr4-runtime;4.13.1 in central
-	found org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.1 in central
-	found org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.1 in central
-	found org.apache.kafka#kafka-clients;3.9.1 in central
-	found org.lz4#lz4-java;1.8.0 in central
-	found org.xerial.snappy#snappy-java;1.1.10.7 in central
-	found org.slf4j#slf4j-api;2.0.16 in central
-	found org.apache.hadoop#hadoop-client-runtime;3.4.1 in central
-	found org.apache.hadoop#hadoop-client-api;3.4.1 in central
-	found com.google.code.findbugs#jsr305;3.0.0 in central
-	found org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 in central
-	found org.apache.commons#commons-pool2;2.12.0 in central
-:: resolution report :: resolve 702ms :: artifacts dl 49ms
-	:: modules in use:
-	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
-	io.delta#delta-spark_2.13;4.0.0 from central in [default]
-	io.delta#delta-storage;4.0.0 from central in [default]
-	org.antlr#antlr4-runtime;4.13.1 from central in [default]
-	org.apache.commons#commons-pool2;2.12.0 from central in [default]
-	org.apache.hadoop#hadoop-client-api;3.4.1 from central in [default]
-	org.apache.hadoop#hadoop-client-runtime;3.4.1 from central in [default]
-	org.apache.kafka#kafka-clients;3.9.1 from central in [default]
-	org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.1 from central in [default]
-	org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.1 from central in [default]
-	org.lz4#lz4-java;1.8.0 from central in [default]
-	org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 from central in [default]
-	org.slf4j#slf4j-api;2.0.16 from central in [default]
-	org.xerial.snappy#snappy-java;1.1.10.7 from central in [default]
-	---------------------------------------------------------------------
-	|                  |            modules            ||   artifacts   |
-	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
-	---------------------------------------------------------------------
-	|      default     |   14  |   0   |   0   |   0   ||   14  |   0   |
-	---------------------------------------------------------------------
-:: retrieving :: org.apache.spark#spark-submit-parent-1da30764-4a40-4d64-9bfc-9cdfdcaff336
-	confs: [default]
-	0 artifacts copied, 14 already retrieved (0kB/8ms)
-26/12/04 20:35:37 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
-Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
-Setting default log level to "WARN".
-To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/12/04 20:35:42 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
-lake_writer running
-26/12/04 20:35:44 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000} milliseconds, but spent 2199 milliseconds
-[Stage 9:>                                                                                                                                                                                                        (0 + 3) / 3]                                                                                                                                                                                                                              [Stage 12:>                                                                                                                                                                                                       (0 + 4) / 4][Stage 12:======================================================================================================================================================>                                                 (3 + 1) / 4]                                                                                                                                                                                                                              26/12/04 20:36:07 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
-[Stage 14:==============================================================================================================================================>                                                       (36 + 4) / 50]                                                                                                                                                                                                                              26/12/04 20:36:09 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000} milliseconds, but spent 9231 milliseconds
-[Stage 55:======================================================================================================================================================>                                                 (3 + 1) / 4]                                                                                                                                                                                                                              [Stage 59:>                                                                                                                                                                                                       (0 + 4) / 4][Stage 59:==================================================>                                                                                                                                                     (1 + 3) / 4][Stage 59:======================================================================================================================================================>                                                 (3 + 1) / 4]                                                                                                                                                                                                                              26/12/04 20:36:27 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000} milliseconds, but spent 18767 milliseconds
-[Stage 65:========================================================================================>                                                                                                               (4 + 4) / 9]                                                                                                                                                                                                                              26/12/04 20:36:40 WARN MapPartitionsRDD: RDD 401 was locally checkpointed, its lineage has been truncated and cannot be recomputed after unpersisting
-[Stage 124:=====================================================================================================================================================>                                                 (3 + 1) / 4]                                                                                                                                                                                                                              26/12/04 20:36:43 WARN MapPartitionsRDD: RDD 501 was locally checkpointed, its lineage has been truncated and cannot be recomputed after unpersisting
-[Stage 129:=====================================================================================================================================================>                                                 (3 + 1) / 4]                                                                                                                                                                                                                              26/12/04 20:36:47 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000} milliseconds, but spent 19340 milliseconds
-[Stage 143:========================================================================================>                                                                                                              (4 + 4) / 9][Stage 143:================================================================================================================================================================================>                      (8 + 1) / 9]                                                                                                                                                                                                                              26/12/04 20:37:00 WARN MapPartitionsRDD: RDD 696 was locally checkpointed, its lineage has been truncated and cannot be recomputed after unpersisting
-26/12/04 20:37:02 WARN MapPartitionsRDD: RDD 806 was locally checkpointed, its lineage has been truncated and cannot be recomputed after unpersisting
-[Stage 214:===================================================================================================>                                                                                                   (2 + 2) / 4]                                                                                                                                                                                                                              [Stage 240:================================================================================================================================================================================>                      (8 + 1) / 9]                                                                                                                                                                                                                              26/12/04 20:37:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000} milliseconds, but spent 19421 milliseconds
-[Stage 243:>                                                                                                                                                                                                      (0 + 4) / 9][Stage 243:========================================================================================>                                                                                                              (4 + 4) / 9][Stage 243:================================================================================================================================================================================>                      (8 + 1) / 9]                                                                                                                                                                                                                              26/12/04 20:37:11 WARN MapPartitionsRDD: RDD 1012 was locally checkpointed, its lineage has been truncated and cannot be recomputed after unpersisting
-26/12/04 20:37:14 WARN MapPartitionsRDD: RDD 1122 was locally checkpointed, its lineage has been truncated and cannot be recomputed after unpersisting
-26/12/04 20:37:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000} milliseconds, but spent 13444 milliseconds
-[Stage 343:===================================================================================================>                                                                                                   (4 + 4) / 8]                                                                                                                                                                                                                              26/12/04 20:37:24 WARN MapPartitionsRDD: RDD 1328 was locally checkpointed, its lineage has been truncated and cannot be recomputed after unpersisting
-26/12/04 20:37:24 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000} milliseconds, but spent 4626 milliseconds

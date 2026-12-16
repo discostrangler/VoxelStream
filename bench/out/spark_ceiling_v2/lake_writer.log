@@ -1,72 +1,0 @@
-WARNING: Using incubator modules: jdk.incubator.vector
-:: loading settings :: url = jar:file:<conda>/envs/neurostream-spark/lib/python3.11/site-packages/pyspark/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
-Ivy Default Cache set to: <repo>/tools/ivy/cache
-The jars for the packages stored in: <repo>/tools/ivy/jars
-io.delta#delta-spark_2.13 added as a dependency
-org.apache.spark#spark-sql-kafka-0-10_2.13 added as a dependency
-:: resolving dependencies :: org.apache.spark#spark-submit-parent-c96e71de-9c13-4953-a32a-26d760e5bcca;1.0
-	confs: [default]
-	found io.delta#delta-spark_2.13;4.0.0 in central
-	found io.delta#delta-storage;4.0.0 in central
-	found org.antlr#antlr4-runtime;4.13.1 in spark-list
-	found org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.1 in central
-	found org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.1 in central
-	found org.apache.kafka#kafka-clients;3.9.1 in central
-	found org.lz4#lz4-java;1.8.0 in central
-	found org.xerial.snappy#snappy-java;1.1.10.7 in central
-	found org.slf4j#slf4j-api;2.0.16 in central
-	found org.apache.hadoop#hadoop-client-runtime;3.4.1 in central
-	found org.apache.hadoop#hadoop-client-api;3.4.1 in central
-	found com.google.code.findbugs#jsr305;3.0.0 in central
-	found org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 in central
-	found org.apache.commons#commons-pool2;2.12.0 in central
-:: resolution report :: resolve 814ms :: artifacts dl 84ms
-	:: modules in use:
-	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
-	io.delta#delta-spark_2.13;4.0.0 from central in [default]
-	io.delta#delta-storage;4.0.0 from central in [default]
-	org.antlr#antlr4-runtime;4.13.1 from spark-list in [default]
-	org.apache.commons#commons-pool2;2.12.0 from central in [default]
-	org.apache.hadoop#hadoop-client-api;3.4.1 from central in [default]
-	org.apache.hadoop#hadoop-client-runtime;3.4.1 from central in [default]
-	org.apache.kafka#kafka-clients;3.9.1 from central in [default]
-	org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.1 from central in [default]
-	org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.1 from central in [default]
-	org.lz4#lz4-java;1.8.0 from central in [default]
-	org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 from central in [default]
-	org.slf4j#slf4j-api;2.0.16 from central in [default]
-	org.xerial.snappy#snappy-java;1.1.10.7 from central in [default]
-	---------------------------------------------------------------------
-	|                  |            modules            ||   artifacts   |
-	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
-	---------------------------------------------------------------------
-	|      default     |   14  |   0   |   0   |   0   ||   14  |   0   |
-	---------------------------------------------------------------------
-:: retrieving :: org.apache.spark#spark-submit-parent-c96e71de-9c13-4953-a32a-26d760e5bcca
-	confs: [default]
-	0 artifacts copied, 14 already retrieved (0kB/8ms)
-26/12/07 13:26:20 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
-Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
-Setting default log level to "WARN".
-To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/12/07 13:26:26 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
-lake_writer running
-{"lake_writer_batch": {"batch": 0, "rows": 0, "read": 0.35, "reports_and_stored": 0.43, "events": 0.06, "study_status": 0.07, "dead_letters": 0.07, "dlq": 0.04}}
-26/12/07 13:26:28 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000} milliseconds, but spent 2125 milliseconds
-[Stage 13:>                                                                                                                                                                              (0 + 4) / 4]                                                                                                                                                                                                     [Stage 22:>                                                                                                                                                                              (0 + 4) / 4]                                                                                                                                                                                                     26/12/07 13:26:57 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
-[Stage 24:======================================================================================================================================================================>      (48 + 2) / 50]                                                                                                                                                                                                     {"lake_writer_batch": {"batch": 1, "rows": 6000, "read": 0.92, "reports_and_stored": 0.61, "events": 3.13, "study_status": 0.06, "dead_letters": 0.06, "dlq": 0.05}}
-26/12/07 13:26:59 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000} milliseconds, but spent 5076 milliseconds
-[Stage 32:===================================================================================================================================>                                           (6 + 2) / 8]                                                                                                                                                                                                     [Stage 42:===================================================================================================================================>                                           (3 + 1) / 4]                                                                                                                                                                                                     [Stage 46:>                                                                                                                                                                              (0 + 4) / 4][Stage 46:===========================================>                                                                                                                                   (1 + 3) / 4][Stage 46:=======================================================================================>                                                                                       (2 + 2) / 4]                                                                                                                                                                                                     [Stage 59:=======================================================================================>                                                                                       (2 + 2) / 4]                                                                                                                                                                                                     [Stage 66:=======================================================================================>                                                                                       (2 + 2) / 4]                                                                                                                                                                                                     {"lake_writer_batch": {"batch": 2, "rows": 11764, "read": 0.85, "reports_and_stored": 6.59, "events": 3.55, "study_status": 3.04, "dead_letters": 0.03, "dlq": 0.03}}
-26/12/07 13:27:13 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000} milliseconds, but spent 14263 milliseconds
-[Stage 74:=======================================================================================>                                                                                       (4 + 4) / 8]                                                                                                                                                                                                     26/12/07 13:27:16 WARN MapPartitionsRDD: RDD 405 was locally checkpointed, its lineage has been truncated and cannot be recomputed after unpersisting
-[Stage 117:=======================================================================================>                                                                                      (2 + 2) / 4]                                                                                                                                                                                                     26/12/07 13:27:21 WARN MapPartitionsRDD: RDD 509 was locally checkpointed, its lineage has been truncated and cannot be recomputed after unpersisting
-{"lake_writer_batch": {"batch": 3, "rows": 9064, "read": 1.09, "reports_and_stored": 3.0, "events": 1.7, "study_status": 1.89, "dead_letters": 0.04, "dlq": 0.03}}
-26/12/07 13:27:21 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000} milliseconds, but spent 7916 milliseconds
-[Stage 170:=======================================================================================>                                                                                      (2 + 2) / 4]                                                                                                                                                                                                     26/12/07 13:27:25 WARN MapPartitionsRDD: RDD 671 was locally checkpointed, its lineage has been truncated and cannot be recomputed after unpersisting
-{"lake_writer_batch": {"batch": 4, "rows": 268, "read": 0.57, "reports_and_stored": 0.15, "events": 2.11, "study_status": 1.45, "dead_letters": 0.03, "dlq": 0.02}}
-26/12/07 13:27:25 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 2000} milliseconds, but spent 4511 milliseconds
-26/12/07 13:27:34 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:27:34 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:27:34 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:27:34 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:27:34 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.

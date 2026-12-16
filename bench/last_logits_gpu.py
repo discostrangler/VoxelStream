@@ -28,7 +28,7 @@ def main():
     args = ap.parse_args()
     out_dir = os.path.abspath(args.out)
     os.makedirs(out_dir, exist_ok=True)
-    from generator import Model, ScanStore
+    from model import Model, ScanStore
     M = Model([1], kv="", encoder_chunk=8)
     total = torch.cuda.get_device_properties(0).total_memory / 2**30
     print(f"{M.gpu} ({total:.0f} GiB), weights {torch.cuda.memory_allocated() / 2**30:.1f} GiB", flush=True)

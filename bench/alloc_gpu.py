@@ -27,7 +27,7 @@ def main():
     args = ap.parse_args()
     out_dir = os.path.abspath(args.out)
     os.makedirs(out_dir, exist_ok=True)
-    from generator import Model, ScanStore
+    from model import Model, ScanStore
     M = Model([1], kv="")  # defaults: encoder_chunk 8, last_logits on
     total = torch.cuda.get_device_properties(0).total_memory / G
     print(f"{args.label}: {M.gpu}, PYTORCH_CUDA_ALLOC_CONF={os.environ.get('PYTORCH_CUDA_ALLOC_CONF')!r}, "

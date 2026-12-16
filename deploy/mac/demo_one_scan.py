@@ -17,7 +17,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(ROOT, "pipeline"), ROOT]
 import common  # noqa: E402
-import generator as G  # noqa: E402
+import model as G  # noqa: E402
 
 
 def main():

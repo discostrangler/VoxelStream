@@ -1,102 +1,0 @@
-WARNING: Using incubator modules: jdk.incubator.vector
-:: loading settings :: url = jar:file:<conda>/envs/neurostream-spark/lib/python3.11/site-packages/pyspark/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
-Ivy Default Cache set to: <repo>/tools/ivy/cache
-The jars for the packages stored in: <repo>/tools/ivy/jars
-io.delta#delta-spark_2.13 added as a dependency
-org.apache.spark#spark-sql-kafka-0-10_2.13 added as a dependency
-:: resolving dependencies :: org.apache.spark#spark-submit-parent-908afd0f-5e99-46a1-8d26-549764f42e6e;1.0
-	confs: [default]
-	found io.delta#delta-spark_2.13;4.0.0 in central
-	found io.delta#delta-storage;4.0.0 in central
-	found org.antlr#antlr4-runtime;4.13.1 in spark-list
-	found org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.1 in central
-	found org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.1 in central
-	found org.apache.kafka#kafka-clients;3.9.1 in central
-	found org.lz4#lz4-java;1.8.0 in central
-	found org.xerial.snappy#snappy-java;1.1.10.7 in central
-	found org.slf4j#slf4j-api;2.0.16 in central
-	found org.apache.hadoop#hadoop-client-runtime;3.4.1 in central
-	found org.apache.hadoop#hadoop-client-api;3.4.1 in central
-	found com.google.code.findbugs#jsr305;3.0.0 in central
-	found org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 in central
-	found org.apache.commons#commons-pool2;2.12.0 in central
-:: resolution report :: resolve 745ms :: artifacts dl 10741ms
-	:: modules in use:
-	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
-	io.delta#delta-spark_2.13;4.0.0 from central in [default]
-	io.delta#delta-storage;4.0.0 from central in [default]
-	org.antlr#antlr4-runtime;4.13.1 from spark-list in [default]
-	org.apache.commons#commons-pool2;2.12.0 from central in [default]
-	org.apache.hadoop#hadoop-client-api;3.4.1 from central in [default]
-	org.apache.hadoop#hadoop-client-runtime;3.4.1 from central in [default]
-	org.apache.kafka#kafka-clients;3.9.1 from central in [default]
-	org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.1 from central in [default]
-	org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.1 from central in [default]
-	org.lz4#lz4-java;1.8.0 from central in [default]
-	org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 from central in [default]
-	org.slf4j#slf4j-api;2.0.16 from central in [default]
-	org.xerial.snappy#snappy-java;1.1.10.7 from central in [default]
-	---------------------------------------------------------------------
-	|                  |            modules            ||   artifacts   |
-	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
-	---------------------------------------------------------------------
-	|      default     |   14  |   0   |   0   |   0   ||   14  |   0   |
-	---------------------------------------------------------------------
-:: retrieving :: org.apache.spark#spark-submit-parent-908afd0f-5e99-46a1-8d26-549764f42e6e
-	confs: [default]
-	0 artifacts copied, 14 already retrieved (0kB/9ms)
-26/12/07 13:23:59 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
-Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
-Setting default log level to "WARN".
-To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/12/07 13:24:05 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
-ev_validator running
-[Stage 5:============================================>                                                                                                                                   (1 + 3) / 4][Stage 5:========================================================================================>                                                                                       (2 + 2) / 4]                                                                                                                                                                                                     26/12/07 13:24:12 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 6742 milliseconds
-[Stage 8:==========================================================>                                                                                                                     (1 + 2) / 3][Stage 8:=====================================================================================================================>                                                          (2 + 1) / 3][Stage 9:====================================================================================================================================>                                           (3 + 1) / 4]                                                                                                                                                                                                     26/12/07 13:24:19 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 3498 milliseconds
-[Stage 13:===========================================>                                                                                                                                   (1 + 3) / 4][Stage 13:=======================================================================================>                                                                                       (2 + 2) / 4]                                                                                                                                                                                                     26/12/07 13:24:24 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 5080 milliseconds
-[Stage 17:===========================================>                                                                                                                                   (1 + 3) / 4][Stage 17:=======================================================================================>                                                                                       (2 + 2) / 4]                                                                                                                                                                                                     26/12/07 13:24:32 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 7920 milliseconds
-[Stage 21:===========================================>                                                                                                                                   (1 + 3) / 4][Stage 21:=======================================================================================>                                                                                       (2 + 2) / 4][Stage 21:===================================================================================================================================>                                           (3 + 1) / 4]                                                                                                                                                                                                     26/12/07 13:24:39 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 7083 milliseconds
-[Stage 25:>                                                                                                                                                                              (0 + 4) / 4]                                                                                                                                                                                                     26/12/07 13:24:43 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 3924 milliseconds
-[Stage 29:===========================================>                                                                                                                                   (1 + 3) / 4][Stage 29:=======================================================================================>                                                                                       (2 + 2) / 4][Stage 29:===================================================================================================================================>                                           (3 + 1) / 4]                                                                                                                                                                                                     26/12/07 13:24:52 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 9008 milliseconds
-[Stage 33:=======================================================================================>                                                                                       (2 + 2) / 4]                                                                                                                                                                                                     26/12/07 13:24:55 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 3116 milliseconds
-[Stage 37:===========================================>                                                                                                                                   (1 + 3) / 4][Stage 37:=======================================================================================>                                                                                       (2 + 2) / 4]                                                                                                                                                                                                     26/12/07 13:24:59 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 4028 milliseconds
-[Stage 41:===========================================>                                                                                                                                   (1 + 3) / 4][Stage 41:=======================================================================================>                                                                                       (2 + 2) / 4]                                                                                                                                                                                                     26/12/07 13:25:06 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 6873 milliseconds
-[Stage 45:===========================================>                                                                                                                                   (1 + 3) / 4][Stage 45:=======================================================================================>                                                                                       (2 + 2) / 4][Stage 45:===================================================================================================================================>                                           (3 + 1) / 4]                                                                                                                                                                                                     26/12/07 13:25:13 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 7002 milliseconds
-[Stage 49:===========================================>                                                                                                                                   (1 + 3) / 4]                                                                                                                                                                                                     26/12/07 13:25:15 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 2096 milliseconds
-26/12/07 13:25:43 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:43 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:44 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:44 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:44 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:44 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:44 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:44 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:45 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:45 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:46 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:46 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:47 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:47 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:48 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:48 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:49 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:49 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:50 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:50 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:51 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:51 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:52 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:52 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:53 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:53 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:54 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:54 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:55 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:55 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:56 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:56 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:57 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:57 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:58 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:58 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:25:59 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.

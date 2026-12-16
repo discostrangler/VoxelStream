@@ -25,3 +25,14 @@ bench/out/app_test_*.serve.log
 .venv/
 .setup/
 demo/mac_live/
+outputs/
+deploy/homelab/.env
+.DS_Store
+# benchmark raw artifacts: a run re-creates these; only summaries and figures are committed
+bench/out/**/*.log
+bench/out/**/*.jsonl
+bench/out/**/*.parquet
+bench/out/**/*.err
+bench/out/**/*.out
+bench/out/check/
+bench/out/*_quick/

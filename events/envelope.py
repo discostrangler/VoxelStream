@@ -115,7 +115,7 @@ def dumps(ev):
 
 
 def catalog_doc():
-    """The catalog as JSON Schema documents (written to events/schemas/ for the report and other teams)."""
+    """The catalog as JSON Schema documents (written to schemas/ for the report and other teams)."""
     js = {S: "string", I: "integer", N: "number", B: "boolean", O: "object", A: "array"}
     docs = {}
     for t, (who, req, opt) in CATALOG.items():
@@ -127,7 +127,7 @@ def catalog_doc():
 
 if __name__ == "__main__":
     import os
-    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "schemas")
+    d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "schemas")
     os.makedirs(d, exist_ok=True)
     for t, doc in catalog_doc().items():
         json.dump(doc, open(f"{d}/{t}.v{SCHEMA_VERSION}.json", "w"), indent=2)

@@ -76,7 +76,7 @@ def main():
     args = ap.parse_args()
     out_dir = os.path.abspath(args.out)  # Model() chdirs into MindLLM/
     os.makedirs(out_dir, exist_ok=True)
-    from generator import Model, ScanStore
+    from model import Model, ScanStore
     t = time.time()
     M = Model([1], kv="")
     total_gib = torch.cuda.get_device_properties(0).total_memory / 2**30

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReviewEdited",
+  "x-producer": "reviewer",
+  "x-schema-version": 1,
+  "type": "object",
+  "required": [
+    "draft",
+    "review_id",
+    "reviewer"
+  ],
+  "properties": {
+    "reviewer": {
+      "type": "string"
+    },
+    "review_id": {
+      "type": "string"
+    },
+    "draft": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    }
+  }
+}

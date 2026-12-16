@@ -1,74 +1,0 @@
-WARNING: Using incubator modules: jdk.incubator.vector
-:: loading settings :: url = jar:file:<conda>/envs/neurostream-spark/lib/python3.11/site-packages/pyspark/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
-Ivy Default Cache set to: <repo>/tools/ivy/cache
-The jars for the packages stored in: <repo>/tools/ivy/jars
-io.delta#delta-spark_2.13 added as a dependency
-org.apache.spark#spark-sql-kafka-0-10_2.13 added as a dependency
-:: resolving dependencies :: org.apache.spark#spark-submit-parent-000e94e2-c834-4656-a59b-059b8388e0c3;1.0
-	confs: [default]
-	found io.delta#delta-spark_2.13;4.0.0 in central
-	found io.delta#delta-storage;4.0.0 in central
-	found org.antlr#antlr4-runtime;4.13.1 in spark-list
-	found org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.1 in central
-	found org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.1 in central
-	found org.apache.kafka#kafka-clients;3.9.1 in central
-	found org.lz4#lz4-java;1.8.0 in central
-	found org.xerial.snappy#snappy-java;1.1.10.7 in central
-	found org.slf4j#slf4j-api;2.0.16 in central
-	found org.apache.hadoop#hadoop-client-runtime;3.4.1 in central
-	found org.apache.hadoop#hadoop-client-api;3.4.1 in central
-	found com.google.code.findbugs#jsr305;3.0.0 in central
-	found org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 in central
-	found org.apache.commons#commons-pool2;2.12.0 in central
-:: resolution report :: resolve 1314ms :: artifacts dl 49ms
-	:: modules in use:
-	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
-	io.delta#delta-spark_2.13;4.0.0 from central in [default]
-	io.delta#delta-storage;4.0.0 from central in [default]
-	org.antlr#antlr4-runtime;4.13.1 from spark-list in [default]
-	org.apache.commons#commons-pool2;2.12.0 from central in [default]
-	org.apache.hadoop#hadoop-client-api;3.4.1 from central in [default]
-	org.apache.hadoop#hadoop-client-runtime;3.4.1 from central in [default]
-	org.apache.kafka#kafka-clients;3.9.1 from central in [default]
-	org.apache.spark#spark-sql-kafka-0-10_2.13;4.0.1 from central in [default]
-	org.apache.spark#spark-token-provider-kafka-0-10_2.13;4.0.1 from central in [default]
-	org.lz4#lz4-java;1.8.0 from central in [default]
-	org.scala-lang.modules#scala-parallel-collections_2.13;1.2.0 from central in [default]
-	org.slf4j#slf4j-api;2.0.16 from central in [default]
-	org.xerial.snappy#snappy-java;1.1.10.7 from central in [default]
-	---------------------------------------------------------------------
-	|                  |            modules            ||   artifacts   |
-	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
-	---------------------------------------------------------------------
-	|      default     |   14  |   0   |   0   |   0   ||   14  |   0   |
-	---------------------------------------------------------------------
-:: retrieving :: org.apache.spark#spark-submit-parent-000e94e2-c834-4656-a59b-059b8388e0c3
-	confs: [default]
-	0 artifacts copied, 14 already retrieved (0kB/7ms)
-26/12/07 13:26:21 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
-Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
-Setting default log level to "WARN".
-To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-26/12/07 13:26:27 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
-26/12/07 13:26:27 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
-orchestrator running
-[Stage 1:>                                                                                                                                                                               (0 + 4) / 4][Stage 1:>                                                                            (0 + 4) / 4][Stage 2:>                                                                            (0 + 0) / 1]                                                                                                                                                                                                     26/12/07 13:26:33 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 5367 milliseconds
-[Stage 1:====================================================================================================================================>                                           (3 + 1) / 4]                                                                                                                                                                                                     26/12/07 13:26:33 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 5996 milliseconds
-[Stage 3:>                                                                                                                                                                               (0 + 4) / 4][Stage 4:>                                                                                                                                                                               (0 + 4) / 4][Stage 4:>                                                                            (0 + 4) / 4][Stage 5:>                                                                            (0 + 0) / 4][Stage 4:===================>                                                         (1 + 3) / 4][Stage 5:======================================>                                      (2 + 1) / 4]                                                                                                                                                                                                     26/12/07 13:26:56 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 3179 milliseconds
-26/12/07 13:26:57 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 4746 milliseconds
-[Stage 9:>                                                                                                                                                                               (0 + 4) / 4][Stage 9:>                                                                            (0 + 4) / 4][Stage 10:>                                                                           (0 + 0) / 4]                                                                                                                                                                                                     26/12/07 13:26:59 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 1787 milliseconds
-[Stage 9:========================================================================================>                                                                                       (2 + 2) / 4][Stage 9:======================================>                                      (2 + 2) / 4][Stage 11:======================================>                                     (2 + 2) / 4][Stage 9:=========================================================>                   (3 + 1) / 4][Stage 11:======================================>                                     (2 + 2) / 4]                                                                                                                                                                                                     [Stage 9:====================================================================================================================================>                                           (3 + 1) / 4]                                                                                                                                                                                                     26/12/07 13:27:01 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 1879 milliseconds
-26/12/07 13:27:01 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 3985 milliseconds
-[Stage 13:>                                                                                                                                                                              (0 + 4) / 4][Stage 13:=======================================================================================>                                                                                       (2 + 2) / 4]                                                                                                                                                                                                     26/12/07 13:27:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 3031 milliseconds
-[Stage 15:=======================================================================================>                                                                                       (2 + 2) / 4]                                                                                                                                                                                                     26/12/07 13:27:07 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 1783 milliseconds
-[Stage 15:=======================================================================================>                                                                                       (2 + 2) / 4][Stage 15:======================================>                                     (2 + 2) / 4][Stage 17:======================================>                                     (2 + 2) / 4][Stage 15:=========================================================>                  (3 + 1) / 4][Stage 17:======================================>                                     (2 + 2) / 4]                                                                                                                                                                                                     26/12/07 13:27:08 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 2776 milliseconds
-26/12/07 13:27:08 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 1184 milliseconds
-[Stage 19:===========================================>                                                                                                                                   (1 + 3) / 4][Stage 19:=======================================================================================>                                                                                       (2 + 2) / 4]                                                                                                                                                                                                     26/12/07 13:27:11 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 2989 milliseconds
-[Stage 20:>                                                                                                                                                                              (0 + 1) / 1]                                                                                                                                                                                                     26/12/07 13:27:19 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 1692 milliseconds
-[Stage 22:===========================================>                                                                                                                                   (1 + 3) / 4]                                                                                                                                                                                                     26/12/07 13:27:20 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 1000} milliseconds, but spent 2837 milliseconds
-26/12/07 13:27:34 WARN NetworkClient: [AdminClient clientId=adminclient-2] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:27:34 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:27:34 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:27:34 WARN NetworkClient: [AdminClient clientId=adminclient-2] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:27:34 WARN NetworkClient: [AdminClient clientId=adminclient-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.
-26/12/07 13:27:34 WARN NetworkClient: [Producer clientId=producer-1] Connection to node 1 (/10.32.36.3:29092) could not be established. Node may not be available.

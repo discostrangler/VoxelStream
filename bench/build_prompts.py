@@ -18,7 +18,7 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, f"{ROOT}/pipeline")
 import common  # noqa: E402
-import generator as G  # noqa: E402
+import model as G  # noqa: E402
 
 
 def same(a, b):

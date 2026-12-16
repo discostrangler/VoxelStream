@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [f"{ROOT}/pipeline", f"{ROOT}/scripts"]
 from common import ITEMS, REFERENCES, TASKS  # noqa: E402
-from generator import Model, ScanStore  # noqa: E402
+from model import Model, ScanStore  # noqa: E402
 
 BATCHES = [1, 2, 4, 8, 16, 32, 64]
 

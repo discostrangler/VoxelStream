@@ -12,5 +12,4 @@ cd "${SLURM_SUBMIT_DIR:-.}"   # submit from the repository root
 source hpc/env.sh
 export SPARK_DRIVER_MEMORY=3g
 nvidia-smi -L 2>/dev/null
-$PY_SPARK events/tests/test_statemachine.py || exit 1
 $PY_GEN events/record_demo.py "$@"

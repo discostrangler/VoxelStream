@@ -1,2 +1,0 @@
-{"event": "ready", "worker": "gen0", "gpu": "dry-run", "load_seconds": 0.1}
-{"event": "stopped", "worker": "gen0", "served": 158, "skipped": 0, "failed": 28, "generated": 130}

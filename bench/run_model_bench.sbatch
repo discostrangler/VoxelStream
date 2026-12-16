@@ -9,4 +9,4 @@
 cd "${SLURM_SUBMIT_DIR:-.}"   # submit from the repository root
 source hpc/env.sh
 nvidia-smi -L
-$PY_GEN bench/model_bench.py --out bench/out/${OUT_TAG:-gpu} --n ${N:-50} "$@"
+$PY_GEN bench/model_bench.py --out bench/out/${OUT_TAG:-h100} --n ${N:-50} "$@"

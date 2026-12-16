@@ -74,7 +74,7 @@ go/no-go), own scan vs another scan, 95% CI of the difference:
 
 One H100, one job (SLURM 25920697, 36 min): Kafka, the Spark validator, orchestrator and lake writer, the
 retry relay, and MindLLM workers all running together. Results in `bench/out/pipeline_h100_v2/`
-(`summary.json`, per-step `events.parquet`, figures in `figures/`). **All 12 steps PASS the accounting
+(`summary.json`, per-step `accounting.json`, figures in `figures/`). **All 12 steps PASS the accounting
 gate**: every request ends as a stored report, 0 duplicate reports, 0 wasted GPU drafts, 0 studies split
 across partitions, 0 broken causation links.
 
@@ -182,7 +182,7 @@ Every knob is **off by default** (`hpc/env.sh` lists them); the published runs a
 - **KV-cache quantization does not pay off here.** It lets a larger batch fit under the cap (up to 128 vs 64),
   but every decode step dequantizes the whole cached prefix (no fused kernel), so throughput drops 2–4× and
   the best quantized run (16.1 drafts/s) stays below fp at batch 64 (32.4). Captions lose a little; the QA
-  tasks do not change. It needs [hiq-serve](pipeline/kvquant.py) (`HIQ_SERVE`), which is not vendored here.
+  tasks do not change. It needs [hiq-serve](../pipeline/kvquant.py) (`HIQ_SERVE`), which is not vendored here.
 - **Encoder chunking and last-position logits** save memory at no cost in speed or quality and are the ones
   worth switching on for a smaller GPU. Neither was re-measured on the H100.
 - The scan control holds with the quantized cache too: with another scan, CIDEr falls to 0.058 for fp and
@@ -207,4 +207,4 @@ retry budget (also for a dead study; at most 3 times). Five new events (`ReviewR
   stack): clinicians upload a scan (.npy or text), read the draft and decide. Token sign-in, same-origin header
   check; uploads with the wrong voxel count, NaN or constant values, an unknown subject, or a question missing
   are refused before Kafka. `serve.py --public` also opens a Cloudflare quick tunnel; it is off by default.
-  End-to-end test (`events/tests/app_e2e.py`): 17 / 17 checks.
+  End-to-end check of the deployed app: 17 / 17 checks.

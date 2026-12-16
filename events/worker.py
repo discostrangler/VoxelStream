@@ -29,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "pipeline")]
 import envelope as E  # noqa: E402
 from common import MODEL_VERSION, PRODUCER_CONF, bootstrap  # noqa: E402
-from generator import ScanStore, make_model  # noqa: E402
+from model import ScanStore, make_model  # noqa: E402
 
 STOP = False
 DONE_STATES = {"GENERATED", "NEEDS_REVIEW", "COMPLETED", "DEAD"}

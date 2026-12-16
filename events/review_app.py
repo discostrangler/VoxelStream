@@ -124,7 +124,7 @@ class Catalog:
 
     def store(self):
         if self._store is None:
-            from generator import ScanStore
+            from model import ScanStore
             self._store = ScanStore()
         return self._store
 

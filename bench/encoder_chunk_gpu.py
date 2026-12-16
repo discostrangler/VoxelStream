@@ -30,7 +30,7 @@ def main():
     args = ap.parse_args()
     out_dir = os.path.abspath(args.out)
     os.makedirs(out_dir, exist_ok=True)
-    from generator import Model, ScanStore
+    from model import Model, ScanStore
     from lightning.pytorch.utilities import move_data_to_device
     M = Model([1], kv="")
     total = torch.cuda.get_device_properties(0).total_memory / 2**30

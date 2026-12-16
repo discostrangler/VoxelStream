@@ -8,7 +8,7 @@ orchestration and storage are **Spark Structured Streaming** jobs. Uploads are r
 **Natural Scenes Dataset** (NSD) test split: 21,118 single-trial scans from 8 subjects, 64,351 requests
 over 4 tasks.
 
-NYU Big Data final project, fall 2026. Proposal: [`FINAL_PROJECT_PROPOSAL.pdf`](FINAL_PROJECT_PROPOSAL.pdf).
+NYU Big Data final project, fall 2026. Proposal: [`docs/FINAL_PROJECT_PROPOSAL.pdf`](docs/FINAL_PROJECT_PROPOSAL.pdf).
 
 ### Headline results (real model, full pipeline, NVIDIA H100s)
 
@@ -26,30 +26,14 @@ NYU Big Data final project, fall 2026. Proposal: [`FINAL_PROJECT_PROPOSAL.pdf`](
 
 ## 1. Architecture
 
-```mermaid
-flowchart LR
-  R["replay.py<br/>hospital uploads"] -->|uploads| V["validator<br/>(Spark)"]
-  V -->|"StudyUploaded<br/>StudyValidated / Rejected"| E[("study.events<br/>event log")]
-  E --> O["orchestrator<br/>(Spark, stateful)"]
-  O -->|DraftRequested| J[("draft.jobs")]
-  O -->|"retry with backoff"| RT[("draft.retry.5s / 30s")]
-  RT --> RL["retry relay"] --> J
-  O -->|latest state| S[("study.state<br/>compacted")]
-  O -->|"refused / dead"| Q[("study.dlq")]
-  J --> W["GPU workers<br/>MindLLM, batched"]
-  S -. idempotency .-> W
-  W -->|"DraftStarted<br/>DraftGenerated / Failed"| E
-  E --> L["lake writer<br/>(Spark)"]
-  L -->|DraftStored| E
-  L --> D[("Delta Lake<br/>reports · events · study_status<br/>dead_letters · dlq")]
-```
+![NeuroStream as-built architecture](docs/images/architecture.png)
 
-Rendered: [`docs/figures/asbuilt_architecture.png`](docs/figures/asbuilt_architecture.png)
-(SVG and PDF alongside; source: [`plot_asbuilt_architecture.py`](docs/figures/plot_asbuilt_architecture.py)).
+Rendered above: [`docs/images/architecture.png`](docs/images/architecture.png) (SVG and PDF
+alongside; source: [`docs/plot_asbuilt_architecture.py`](docs/plot_asbuilt_architecture.py)).
 
 - **One envelope for every event** (`events/envelope.py`): deterministic `event_id`, `request_id` as the
   Kafka key (all events of a study share a partition, so they arrive in order), `causation_id` linking
-  each event to its cause, JSON Schemas in `events/schemas/`.
+  each event to its cause, JSON Schemas in `schemas/`.
 - **The orchestrator owns the lifecycle.** A state machine (`events/statemachine.py`) runs per study in
   Spark's `applyInPandasWithState`: UPLOADED → VALIDATED → QUEUED → GENERATING → GENERATED → COMPLETED,
   with RETRY_WAIT and DEAD. Illegal or duplicate events are refused to the DLQ, not applied.
@@ -61,9 +45,14 @@ Rendered: [`docs/figures/asbuilt_architecture.png`](docs/figures/asbuilt_archite
 - **Accounting is the pass/fail gate** (`events/accounting.py`): every request must end as a report or a
   dead-letter, with no duplicates, no broken causation chains and no study split across partitions.
 
-The architecture planned in the proposal (MinIO, Streamlit) is in
-[`docs/figures/planned_architecture.png`](docs/figures/planned_architecture.png). As built, the object
-store is the cluster's shared filesystem and the dashboard is a static site (`demo/site/`).
+### Deployment
+
+- **Homelab control plane** (`deploy/homelab/`): Kafka, the three Spark jobs, the retry relay, the review
+  app and the static site in Docker. It has no GPU and no worker: the Mac is the only consumer of
+  `draft.jobs`.
+- **GPU worker** (`deploy/mac/`): the real MindLLM worker on Apple Silicon (MPS), joined to the same
+  Kafka over the tailnet. It auto-starts at login and survives reboots.
+- **Local dry run** (`--profile demo worker-dry-run`): fake drafts on CPU, for plumbing tests only.
 
 ## 2. Results
 
@@ -174,14 +163,15 @@ question. Subject 8 is weaker than the others on every task.
 
 ## 3. What we fixed in the original pipeline
 
-The final code is the team's streaming pipeline plus these fixes (each with a test or a re-run, details in
-[`docs/RESULTS.md`](docs/RESULTS.md) §1; `git log -p` shows every change from the original snapshot):
+The final code is the team's streaming pipeline plus these fixes (each verified by a failure scenario, a
+re-run, or the accounting gate; details in [`docs/RESULTS.md`](docs/RESULTS.md) §1; `git log -p` shows
+every change from the original snapshot):
 
 1. **Events of one study landed on different partitions.** Python producers (librdkafka, CRC32) and
    Spark (Java, murmur2) hash keys differently, so events could overtake each other. All producers now
    use `murmur2_random`.
-2. **Retries that failed at the scan fetch were stranded** in RETRY_WAIT. Fixed in the state machine,
-   with a regression test.
+2. **Retries that failed at the scan fetch were stranded** in RETRY_WAIT. Fixed in the state machine
+   and verified by the scan-removed failure scenario.
 3. **`--batch-size` never batched the GPU** (see 2.1).
 4. **A GPU worker took 12 minutes to start** (MindLLM builds 1.7 M instruction records to serve 64 k).
    Prompts are now built once (`store/prompts.pkl`), checked identical, and a worker starts in seconds.
@@ -192,93 +182,112 @@ The final code is the team's streaming pipeline plus these fixes (each with a te
 ## 4. Repository layout
 
 ```text
-events/         the event-driven pipeline: envelope + schemas, validator, orchestrator, state machine,
-                retry relay, GPU worker, lake writer, accounting, failure tests (+ tests/); human review
-                (review.py) and the review app (review_app.py, serve.py)
-pipeline/       shared pieces (Kafka config, scan store, MindLLM loader + batching, replay) and the
-                first-generation queue pipeline the demo recording uses
+schemas/        17 JSON Schemas, one per event type (regenerate: python events/envelope.py).
+events/         the event-driven pipeline: envelope, validator, orchestrator, state machine, retry
+                relay, GPU worker, lake writer, accounting; reliability scenarios (failure_tests.py);
+                human review (review.py) and the review app (review_app.py, serve.py).
+pipeline/       shared utilities: Kafka bootstrap + producer config, scan store, uploads, replay,
+                Spark session, KV-cache experiment code.
 bench/          experiments: model_bench.py (parity, batching, quality), pipeline_bench.py (capacity,
-                load, bursts, parity), plots.py, generation memory benches (kvquant_*, encoder_chunk_gpu,
-                last_logits_gpu, alloc_gpu), sbatch files
-bench/out/      every result shown above: h100/ (model alone), pipeline_h100_v2/ (full pipeline), pipeline_h100_2gpu/ (two GPUs),
-                failure_tests/{original,fixed}/, spark_ceiling_*/ (Spark-only ceiling), logs
-demo/           presentation site (demo/site/index.html) and the scripts that record and export a run
-deploy/         homelab Docker stack (CPU control plane) and the Mac MPS worker (deploy/mac/)
-kafka/          single-node KRaft broker: config, start/stop, topic creation
-spark/          Spark + Delta smoke check
-scripts/        offline model smoke test (20 trials × 4 tasks)
-hpc/jobs/       the official-evaluation go/no-go on Torch (METEOR/SPICE recipe)
-docs/           RESULTS.md, plan, HPC runbook
-envs/           the two conda environments
-MindLLM/        upstream MindLLM (git submodule); patches/ adds generate_batched, the optional memory
-                knobs and MPS (Apple Silicon) support used by the Mac worker
+                load, bursts, parity), plots.py, generation-memory benches, and the sbatch files.
+bench/out/      the evidence behind every number above: summary.json + accounting.json + figures per
+                run (h100/, pipeline_h100_v2/, pipeline_h100_2gpu/, failure_tests/, spark_ceiling_v2/).
+                Raw replay logs and per-request parquet files are re-created by a run, not committed.
+demo/           presentation site (demo/site/) and the recorded run it renders (demo/recorded_run/).
+deploy/         homelab Docker control plane (deploy/homelab/) and the Mac MPS worker (deploy/mac/).
+kafka/          single-node KRaft broker: config, start/stop, topic creation.
+docs/           RESULTS.md, HPC_RUNBOOK.md, design plan, proposal, and docs/images/ (all diagrams).
+hpc/            cluster environment (hpc/env.sh) and official-evaluation jobs (hpc/jobs/).
+scripts/        offline model smoke test (20 trials x 4 tasks).
+envs/           the two conda environments.
+patches/        MindLLM patches: batched generation, memory knobs, MPS support.
+MindLLM/        upstream MindLLM (git submodule).
 ```
 
-## 5. Running it
+## 5. Running the service
 
-Requirements: a SLURM cluster with one GPU (≥ 24 GB), Java 21, and two conda environments
-(`conda env create -f envs/mindllm.yml`, `conda env create -f envs/neurostream-spark.yml`):
+- **Deployed control plane:** [`deploy/homelab/README.md`](deploy/homelab/README.md) (Kafka, the three
+  Spark jobs, retry relay, review app, static site in Docker; no GPU).
+- **GPU worker:** [`deploy/mac/README.md`](deploy/mac/README.md) (real MindLLM on Apple Silicon, joined
+  to the same Kafka over the tailnet, auto-starts at login).
+- **Dry run:** `docker compose -f deploy/homelab/docker-compose.yml --profile demo worker-dry-run` gives
+  fake CPU drafts for plumbing tests.
+- **Demo site:** `python -m http.server -d demo/site 8000`, then open <http://localhost:8000>.
+- **Review app:** `sbatch hpc/run_review_app.sbatch` serves it with the real model; the log prints the
+  link and the SSH tunnel.
 
-- `mindllm`: torch 2.2.2, the MindLLM requirements, `confluent-kafka`;
+## 6. Reproducing the results
+
+Every number in §2 comes from a script in `bench/` and is checked by the accounting gate. The committed
+`bench/out/` keeps the small evidence (`summary.json`, per-step `accounting.json`, figures); a run also
+writes the raw replay logs, service logs and Delta snapshots locally.
+
+### 6.1 Prerequisites
+
+A SLURM cluster with one GPU (≥ 24 GB), Java 21, and the two conda environments:
+
+- `mindllm`: torch 2.2.2, MindLLM requirements, `confluent-kafka`;
 - `neurostream-spark`: Spark 4.0.1, `delta-spark` 4.0.0, `deltalake`, `confluent-kafka`.
 
-Get the code with MindLLM and our three patches (batched generation; optional memory knobs; MPS/Apple
-Silicon support for the Mac worker):
-
 ```bash
+conda env create -f envs/mindllm.yml
+conda env create -f envs/neurostream-spark.yml
+
 git clone --recursive git@github.com:discostrangler/NeuroStream.git && cd NeuroStream
 git -C MindLLM apply ../patches/mindllm-generate_batched.patch ../patches/mindllm-memory-knobs.patch \
                      ../patches/mindllm-mps.patch
 ```
 
-Kafka 4.1 goes in `tools/kafka/`. Data: the MindLLM checkpoint, Vicuna-7B, and the NSD files from
-the MindLLM Hugging Face repo go in `data/`, symlinked as `MindLLM/data` (see `docs/HPC_RUNBOOK.md`).
-
-All cluster-specific settings (the two Python interpreters (`PY_GEN`, `PY_SPARK`), Java, Kafka ports) live in
-[`hpc/env.sh`](hpc/env.sh); every script sources it and finds the repository from its own location.
-Submit every sbatch file **from the repository root**, and set the `#SBATCH --account/--partition`
-lines to your own allocation.
+Kafka 4.1 goes in `tools/kafka/`. The MindLLM checkpoint, Vicuna-7B and the NSD files go in `data/`,
+symlinked as `MindLLM/data` (see [`docs/HPC_RUNBOOK.md`](docs/HPC_RUNBOOK.md)). All cluster-specific
+settings (`PY_GEN`, `PY_SPARK`, Java, Kafka ports) live in [`hpc/env.sh`](hpc/env.sh); submit every
+sbatch file **from the repository root** and set the `#SBATCH --account/--partition` lines to your own
+allocation. One-time preparation of the scan store and prompts:
 
 ```bash
-# once: pack the test scans (read-only, sha256 per scan) and the request catalogue, then the prompts
-source hpc/env.sh && $PY_GEN pipeline/prepare_scans.py
-sbatch bench/run_build_prompts.sbatch
-
-# CPU only: unit tests, the six failure scenarios, the Spark-only ceiling
-sbatch bench/run_cpu_validation.sbatch
-
-# GPU: the model alone (parity, batching, quality + wrong-scan control)
-sbatch bench/run_model_bench.sbatch
-sbatch bench/run_score.sbatch                  # re-score saved drafts, adds METEOR + SPICE (CPU; needs
-                                               # COCOEVAL_SHIM: a writable pycocoevalcap copy with the
-                                               # Stanford CoreNLP jars SPICE downloads on first use)
-
-# GPU: the full pipeline. Check the exact configuration on CPU first (--dry-run), then for real
-sbatch bench/run_pipeline_bench.sbatch --out bench/out/check --dry-run 0.1 --configs 4x1 --strict
-sbatch bench/run_pipeline_bench.sbatch --out bench/out/pipeline_h100_v2 \
-    --standalone bench/out/h100/quality_items.parquet \
-    --configs 1x1,8x1,16x1,32x1,16x2 --cap-n 2000 --load-s 120 --strict
-sbatch --gres=gpu:2 bench/run_pipeline_bench.sbatch --out bench/out/pipeline_h100_2gpu --gpus 2 \
-    --configs 32x1,32x2,64x2 --cap-n 4000 --load-s 120 --bursts 1000 5000 10000 --steps capacity load bursts --strict
-
-# figures from saved results (no re-running)
-$PY_GEN bench/plots.py --model bench/out/h100 --pipeline bench/out/pipeline_h100_v2 --out bench/out/pipeline_h100_v2/figures
-
-# demo: record a run with the real model and export it for the site, then serve the site
-sbatch --gres=gpu:1 demo/run_record.sbatch
-python -m http.server -d demo/site 8000         # http://localhost:8000
-
-# human review: the review workflow with the real model (simulated reviewer), and the review app
-sbatch --gres=gpu:1 events/run_record_demo.sbatch --review --out demo/recorded_events_review
-sbatch events/run_app_test.sbatch               # CPU: the app against a dry-run stack, end-to-end checks
-sbatch hpc/run_review_app.sbatch                # GPU: serve the app with real MindLLM; link + ssh tunnel in the log
-
-# generation memory benches (docs/RESULTS.md §6; KV cache needs HIQ_SERVE)
-sbatch bench/run_encoder_chunk_gpu.sbatch; sbatch bench/run_last_logits_gpu.sbatch
-sbatch bench/run_alloc_gpu.sbatch; sbatch bench/run_kvquant_gpu.sbatch
+source hpc/env.sh
+$PY_GEN pipeline/prepare_scans.py      # packs store/scans + items/references
+sbatch bench/run_build_prompts.sbatch  # builds store/prompts.pkl
 ```
 
-## 6. Limitations
+### 6.2 Result → command → output
+
+| Result | Command | Compare |
+|---|---|---|
+| §2.1 batching, §2.5 quality | `sbatch bench/run_model_bench.sbatch` | `bench/out/h100/batching.csv`, `parity.json`, `quality.json` |
+| METEOR + SPICE rescore | `sbatch bench/run_score.sbatch` | updated `quality.json` (needs `COCOEVAL_SHIM`) |
+| §2.2 full pipeline, one GPU | `sbatch bench/run_pipeline_bench.sbatch --out bench/out/pipeline_h100_v2 --standalone bench/out/h100/quality_items.parquet --configs 1x1,8x1,16x1,32x1,16x2 --cap-n 2000 --load-s 120 --strict` | `summary.json` + per-step `accounting.json` |
+| §2.3 two GPUs | `sbatch --gres=gpu:2 bench/run_pipeline_bench.sbatch --out bench/out/pipeline_h100_2gpu --gpus 2 --configs 32x1,32x2,64x2 --cap-n 4000 --load-s 120 --bursts 1000 5000 10000 --steps capacity load bursts --strict` | `summary.json` + per-step `accounting.json` |
+| §2.4 reliability + Spark ceiling | `sbatch bench/run_cpu_validation.sbatch` | `runs/events_*/result.json` (committed copy: `bench/out/failure_tests/`) and `bench/out/spark_ceiling_v2/summary.json` |
+| figures | `$PY_GEN bench/plots.py --model bench/out/h100 --pipeline bench/out/pipeline_h100_v2 --out bench/out/pipeline_h100_v2/figures` | the PNGs used above |
+| demo recording | `sbatch --gres=gpu:1 events/run_record_demo.sbatch` | `demo/recorded_events/`, then `events/export_workflow.py` |
+| review workflow | `sbatch --gres=gpu:1 events/run_record_demo.sbatch --review --out demo/recorded_events_review` | review + `learn.json` in the run dir |
+
+Cheap checks before spending GPU time:
+
+```bash
+# exact pipeline configuration on CPU, fake drafts (a few minutes)
+sbatch bench/run_pipeline_bench.sbatch --out bench/out/check --dry-run 0.1 --configs 4x1 --strict
+
+# demo recording on CPU, placeholder model
+sbatch events/run_record_demo.sbatch --dry-run 0.3 --out demo/recorded_events_dry
+```
+
+A run is valid only if its accounting gate passes: every request ends as exactly one report or one
+dead-letter, with no duplicates and no broken causation chain. The `summary.json` files hold the exact
+settings and measured rates behind each table; the per-step `accounting.json` files are the pass/fail
+receipts.
+
+### 6.3 Generation-memory benches
+
+```bash
+sbatch bench/run_encoder_chunk_gpu.sbatch
+sbatch bench/run_last_logits_gpu.sbatch
+sbatch bench/run_alloc_gpu.sbatch
+sbatch bench/run_kvquant_gpu.sbatch      # KV cache needs HIQ_SERVE
+```
+
+## 7. Limitations
 
 - **Simulated arrivals.** Uploads are historical NSD trials replayed at controlled rates, not scanner
   output.
@@ -290,7 +299,7 @@ sbatch bench/run_alloc_gpu.sbatch; sbatch bench/run_kvquant_gpu.sbatch
 - **Not a clinical system.** NSD subjects look at photos. The "hospital" framing is the scenario the
   pipeline was designed for, not a claim about medical use.
 
-## 7. Team
+## 8. Team
 
 | | |
 |---|---|

@@ -81,7 +81,7 @@ def main():
     ap.add_argument("--out", default=f"{ROOT}/demo/recorded_events")
     ap.add_argument("--review", action="store_true", help="human-review workflow with a simulated reviewer")
     args = ap.parse_args()
-    FT.F0.restore_scan()
+    FT.restore_scan()
     r = FT.Run("demo_record")
     print("run dir", r.dir, flush=True)
     gen = ["--dry-run", str(args.dry_run)] if args.dry_run is not None else []
@@ -103,10 +103,10 @@ def main():
             r.start("reviewer", [FT.PY_SPARK, "events/review.py", "bot", "--idle", "120", "--delay", "1"])
         time.sleep(max(0, t0 + 30 - time.time()))
         try:
-            os.rename(FT.F0.SCAN, FT.F0.SCAN_AWAY); gone = time.time() - t0
+            os.rename(FT.SCAN, FT.SCAN_AWAY); gone = time.time() - t0
             time.sleep(15)
         finally:
-            FT.F0.restore_scan()
+            FT.restore_scan()
         back = time.time() - t0
         time.sleep(max(0, t0 + 45 - time.time()))
         forged = json.loads(subprocess.run([FT.PY_GEN, "events/inject.py"], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
@@ -123,7 +123,7 @@ def main():
         n, want = snapshot(args.out)
         print("snapshot", n, "of", want, "messages", flush=True)
     finally:
-        FT.F0.restore_scan()
+        FT.restore_scan()
         r.stop_all()
     shutil.rmtree(f"{args.out}/lake", ignore_errors=True)
     shutil.copytree(FT.LAKE, f"{args.out}/lake", ignore=shutil.ignore_patterns("_checkpoints"))

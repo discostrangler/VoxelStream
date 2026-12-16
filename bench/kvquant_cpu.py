@@ -68,7 +68,7 @@ def main():
     args = ap.parse_args()
     args.out = os.path.abspath(args.out)  # Model() chdirs into MindLLM/
     torch.set_num_threads(len(os.sched_getaffinity(0)))
-    from generator import Model, ScanStore
+    from model import Model, ScanStore
     from lightning.pytorch.utilities import move_data_to_device
     from kvquant import make_cache
     t = time.time()

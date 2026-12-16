@@ -1,3 +1,0 @@
-retry_relay running
-%4|1796671164.588|GETPID|rdkafka#producer-2| [thrd:main]: Failed to acquire idempotence PID from broker 10.32.35.227:29092/1: Broker: Coordinator load in progress: retrying
-{"event": "stopped", "moved": 0}

@@ -1,6 +1,6 @@
-"""Failure experiments for the event-driven pipeline (Phase 1), CPU only, dry-run workers.
+"""Reliability experiments for the event-driven pipeline, CPU only, dry-run workers.
 
-Same four faults as Phase 0, plus two that only make sense with an orchestrator:
+Seven scenarios:
     worker_kill            kill -9 one of two workers mid-stream
     crash_after_publish    a worker publishes DraftGenerated, then dies before committing the job
     scan_removed           subject 1's scan file disappears for 15 s (retryable: backoff should recover most)
@@ -18,37 +18,64 @@ events/accounting.py. Results in runs/events_<name>_<time>/result.json.
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "pipeline")]
-import importlib.util  # noqa: E402
-from common import ROOT  # noqa: E402
+from common import ROOT, SCANS  # noqa: E402
 
-_spec = importlib.util.spec_from_file_location("phase0_failure_tests", f"{ROOT}/pipeline/failure_tests.py")
-F0 = importlib.util.module_from_spec(_spec)  # Run helper and scan helpers from Phase 0
-_spec.loader.exec_module(F0)
-
+PY_SPARK = os.environ.get("PY_SPARK", "python")
+PY_GEN = os.environ.get("PY_GEN", "python")
 LAKE = os.environ.setdefault("NS_LAKE", f"{ROOT}/lake_events")
-PY_SPARK, PY_GEN = F0.PY_SPARK, F0.PY_GEN
 DRAFT_S, RATE, COUNT = 0.2, 6, 300
+SCAN = f"{SCANS}/subject_1/test.npy"
+SCAN_AWAY = SCAN + ".removed-by-failure-test"
 
 
-class Run(F0.Run):
+def sh(cmd):
+    return subprocess.run(cmd, shell=True, check=True, capture_output=True, text=True).stdout
+
+
+def restore_scan():
+    if os.path.exists(SCAN_AWAY) and not os.path.exists(SCAN):
+        os.rename(SCAN_AWAY, SCAN)
+
+
+class Run:
     def __init__(self, name):
-        super().__init__(name)
-        new = f"{ROOT}/runs/events_{name}_{time.strftime('%Y%m%d_%H%M%S')}"
-        os.rename(self.dir, new)
-        self.dir = new
+        self.name = name
+        self.dir = f"{ROOT}/runs/events_{name}_{time.strftime('%Y%m%d_%H%M%S')}"
+        os.makedirs(self.dir)
+        self.procs = {}
+
+    def start(self, name, cmd, env=None):
+        log = open(f"{self.dir}/{name}.log", "w")
+        self.procs[name] = subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
+                                            start_new_session=True, env={**os.environ, **env} if env else None)
+        return self.procs[name]
+
+    def kill(self, name, sig=signal.SIGKILL):
+        p = self.procs[name]
+        os.killpg(p.pid, sig)  # whole group: the Spark JVM dies with its Python driver
+        p.wait()
+
+    def wait_log(self, name, text, timeout=300):
+        t = time.time()
+        while time.time() - t < timeout:
+            if text in open(f"{self.dir}/{name}.log").read():
+                return time.time() - t
+            time.sleep(1)
+        raise TimeoutError(f"{name}: '{text}' not seen in {timeout}s")
 
     def fresh_infra(self):
-        F0.sh(f"{ROOT}/kafka/stop_kafka.sh")
+        sh(f"{ROOT}/kafka/stop_kafka.sh")
         shutil.rmtree(f"{ROOT}/kafka/data", ignore_errors=True)
         shutil.rmtree(LAKE, ignore_errors=True)
-        F0.sh(f"{ROOT}/kafka/start_kafka.sh")
-        F0.sh(f"{HERE}/create_topics.sh")
+        sh(f"{ROOT}/kafka/start_kafka.sh")
+        sh(f"{HERE}/create_topics.sh")
 
     def service(self, name):
         script = {"validator": "validator.py", "orchestrator": "orchestrator.py", "lake_writer": "lake_writer.py"}[name]
@@ -76,6 +103,17 @@ class Run(F0.Run):
         subprocess.run([PY_SPARK, "events/accounting.py", "--log", f"{self.dir}/replay.jsonl", "--wait", str(wait),
                         "--out", out], cwd=ROOT, capture_output=True, env=dict(os.environ, NS_LAKE=LAKE))
         return json.load(open(out))
+
+    def stop_all(self):
+        for name, p in self.procs.items():
+            if p.poll() is None:
+                os.killpg(p.pid, signal.SIGTERM)
+        for p in self.procs.values():
+            try:
+                p.wait(30)
+            except subprocess.TimeoutExpired:
+                os.killpg(p.pid, signal.SIGKILL)
+        sh(f"{ROOT}/kafka/stop_kafka.sh")
 
 
 def restart(r, name, at=15, down=10):
@@ -105,12 +143,12 @@ def sc_crash_after_publish(r):
 def sc_scan_removed(r):
     r.worker("gen0"); r.worker("gen1"); r.replay()
     try:
-        time.sleep(15); os.rename(F0.SCAN, F0.SCAN_AWAY); gone = time.time(); time.sleep(15)
+        time.sleep(15); os.rename(SCAN, SCAN_AWAY); gone = time.time(); time.sleep(15)
     finally:
-        F0.restore_scan()
+        restore_scan()
     back = time.time()
     r.procs["replay"].wait()
-    return r.accounting(), {"scan_removed_for_s": round(back - gone, 1), "file_restored": os.path.exists(F0.SCAN)}
+    return r.accounting(), {"scan_removed_for_s": round(back - gone, 1), "file_restored": os.path.exists(SCAN)}
 
 
 def sc_validator_restart(r):
@@ -141,9 +179,9 @@ def sc_illegal_events(r):
 def sc_review(r):
     r.worker("gen0"); r.worker("gen1", "--blank-every", "25"); r.replay()
     try:  # 50 s outage: attempt 0, the 5 s retry and the 30 s retry all miss the file -> dead, too_many_retries
-        time.sleep(10); os.rename(F0.SCAN, F0.SCAN_AWAY); gone = time.time(); time.sleep(50)
+        time.sleep(10); os.rename(SCAN, SCAN_AWAY); gone = time.time(); time.sleep(50)
     finally:
-        F0.restore_scan()
+        restore_scan()
     back = time.time()
     r.start("reviewer", [PY_SPARK, "events/review.py", "bot", "--idle", "45", "--delay", "0.5"])
     r.procs["replay"].wait()
@@ -171,7 +209,7 @@ KEEP = ["sent_by_kind", "outcomes", "report_rows", "duplicate_report_rows", "was
 
 
 def main():
-    F0.restore_scan()
+    restore_scan()
     names = sys.argv[1:] or list(SCENARIOS)
     results = {}
     for name in names:
@@ -195,7 +233,7 @@ def main():
                     os.environ.pop(k, None)
                 else:
                     os.environ[k] = v
-            F0.restore_scan()
+            restore_scan()
             r.stop_all()
             if os.path.isdir(LAKE):  # keep this run's tables: the next scenario wipes the shared lake
                 shutil.copytree(LAKE, f"{r.dir}/lake", ignore=shutil.ignore_patterns("_checkpoints"))

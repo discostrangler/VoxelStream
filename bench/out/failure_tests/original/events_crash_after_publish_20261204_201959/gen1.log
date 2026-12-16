@@ -1,2 +1,0 @@
-{"event": "ready", "worker": "gen1", "gpu": "dry-run", "load_seconds": 0.0}
-{"event": "injected_crash_after_publish", "worker": "gen1", "uncommitted": 1, "ts": 1796433668.8523514}
