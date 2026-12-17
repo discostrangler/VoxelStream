@@ -51,14 +51,15 @@ models. (Report §3; figure sources in [`docs/report/make_figures.py`](docs/repo
 
 - **One envelope for every event** (`events/envelope.py`): 17 event types, deterministic `event_id`,
   `request_id` as the Kafka key (all events of a study share a partition, so they arrive in order),
-  `causation_id` linking each event to its cause, JSON Schemas in `schemas/`.
+  `causation_id` linking each event to its cause, JSON Schemas in `schemas/`. All producers use
+  `murmur2_random` so Python and Spark send a study to the same partition.
 - **The orchestrator owns the lifecycle.** A state machine (`events/statemachine.py`) runs per study in
   Spark's `applyInPandasWithState`: NEW → UPLOADED → QUEUED → GENERATING → GENERATED → COMPLETED, with
   RETRY_WAIT (5 s / 30 s backoff, 3 attempts), NEEDS_REVIEW and DEAD. Illegal or duplicate events are
   refused to the DLQ, not applied.
 - **Subject-aware batched inference.** MindLLM's encoder takes one subject per pass and its `generate()`
   loops one item at a time; workers group jobs by subject and run one left-padded `lm.generate` per
-  batch.
+  batch. Prompts are built once into `store/prompts.pkl`, so a worker starts in seconds.
 - **Workers are idempotent.** Before generating, a worker checks the compacted `study.state` topic and
   skips studies that are already done; it commits its Kafka offset only after the outcome is published.
   The worker reports outcomes; only the orchestrator decides retries.
@@ -160,14 +161,14 @@ without changes). Bursts of 4,000 requests:
 Six fault scenarios, 300 requests each, with fake workers on CPU so the faults dominate; each run must
 pass the accounting gate.
 
-| scenario | original code | final |
-|---|---|---|
-| GPU worker killed mid-stream | ✅ | ✅ |
-| worker crashes after publishing, before committing | ✅ | ✅ |
-| scan file removed for 15 s | ❌ 5 studies stuck | ✅ |
-| validator (Spark) restart | ✅ | ✅ |
-| orchestrator (Spark) restart | ❌ 9 stuck, 23 wasted GPU drafts | ✅ 0 stuck, 5 wasted |
-| forged / malformed events injected | ✅ | ✅ |
+| scenario | recovered |
+|---|---|
+| GPU worker killed mid-stream | ✅ |
+| worker crashes after publishing, before committing | ✅ |
+| scan file removed for 15 s | ✅ |
+| validator (Spark) restart | ✅ |
+| orchestrator (Spark) restart | ✅ |
+| forged / malformed events injected | ✅ |
 
 ### 2.5 Quality, and whether the model uses the scan
 
@@ -209,25 +210,7 @@ throughput or quality (34.0 and 34.3 drafts/s vs 33.7; caption CIDEr 0.427 vs 0.
 default and worth enabling on a smaller GPU. A 4-bit KV cache allowed larger batches but was 2–4×
 slower (16.1 vs 32.4 drafts/s at batch 64), so it is not used in the reported pipeline.
 
-## 3. What we fixed in the original pipeline
-
-The final code is the team's streaming pipeline plus these fixes (each verified by a failure scenario, a
-re-run, or the accounting gate; details in [`docs/RESULTS.md`](docs/RESULTS.md) §1; `git log -p` shows
-every change from the original snapshot):
-
-1. **Events of one study landed on different partitions.** Python producers (librdkafka, CRC32) and
-   Spark (Java, murmur2) hash keys differently, so events could overtake each other. All producers now
-   use `murmur2_random`.
-2. **Retries that failed at the scan fetch were stranded** in RETRY_WAIT. Fixed in the state machine
-   and verified by the scan-removed failure scenario.
-3. **`--batch-size` never batched the GPU** (see 2.1).
-4. **A GPU worker took 12 minutes to start** (MindLLM builds 1.7 M instruction records to serve 64 k).
-   Prompts are now built once (`store/prompts.pkl`), checked identical, and a worker starts in seconds.
-5. **The lake writer stored reports after two full-table MERGEs.** Reports go first now: generated →
-   stored median 19.4 → 6.0 s.
-6. **Accounting crashed** on a Delta table during its first commit.
-
-## 4. Repository layout
+## 3. Repository layout
 
 ```text
 schemas/        17 JSON Schemas, one per event type (regenerate: python events/envelope.py).
@@ -253,7 +236,7 @@ patches/        MindLLM patches: batched generation, memory knobs, MPS support.
 MindLLM/        upstream MindLLM (git submodule).
 ```
 
-## 5. Running the service
+## 4. Running the service
 
 - **Deployed control plane:** [`deploy/homelab/README.md`](deploy/homelab/README.md) (Kafka, the three
   Spark jobs, retry relay, review app, static site in Docker; no GPU).
@@ -265,13 +248,13 @@ MindLLM/        upstream MindLLM (git submodule).
 - **Review app:** `sbatch hpc/run_review_app.sbatch` serves it with the real model; the log prints the
   link and the SSH tunnel.
 
-## 6. Reproducing the results
+## 5. Reproducing the results
 
 Every number in §2 comes from a script in `bench/` and is checked by the accounting gate. The committed
 `bench/out/` keeps the small evidence (`summary.json`, per-step `accounting.json`, figures); a run also
 writes the raw replay logs, service logs and Delta snapshots locally.
 
-### 6.1 Prerequisites
+### 5.1 Prerequisites
 
 A SLURM cluster with one GPU (≥ 24 GB), Java 21, and the two conda environments:
 
@@ -299,7 +282,7 @@ $PY_GEN pipeline/prepare_scans.py      # packs store/scans + items/references
 sbatch bench/run_build_prompts.sbatch  # builds store/prompts.pkl
 ```
 
-### 6.2 Result → command → output
+### 5.2 Result → command → output
 
 | Result | Command | Compare |
 |---|---|---|
@@ -327,7 +310,7 @@ dead-letter, with no duplicates and no broken causation chain. The `summary.json
 settings and measured rates behind each table; the per-step `accounting.json` files are the pass/fail
 receipts.
 
-### 6.3 Generation-memory benches
+### 5.3 Generation-memory benches
 
 ```bash
 sbatch bench/run_encoder_chunk_gpu.sbatch
@@ -336,7 +319,7 @@ sbatch bench/run_alloc_gpu.sbatch
 sbatch bench/run_kvquant_gpu.sbatch      # KV cache needs HIQ_SERVE
 ```
 
-## 7. Limitations
+## 6. Limitations
 
 - **Simulated arrivals.** Uploads are historical NSD trials replayed at controlled rates, not scanner
   output, so burst and load results are controlled experiments, not a deployment trace.
@@ -351,7 +334,7 @@ sbatch bench/run_kvquant_gpu.sbatch      # KV cache needs HIQ_SERVE
   the accounting gate, not from one distributed transaction. A bug that breaks an assumption could still
   produce a duplicate, which the gate would report.
 
-## 8. Contributions
+## 7. Contributions
 
 | Member | Module | What they built (files) |
 |---|---|---|

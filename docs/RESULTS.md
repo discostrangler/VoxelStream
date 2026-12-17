@@ -1,36 +1,23 @@
-# NeuroStream, improved: what changed and what we measured
+# VoxelStream: results
 
-This repository started as a snapshot of the team's streaming pipeline (2026-12-04). The first git commit is that original,
-so `git log -p` shows every change. Large data is symlinked, not copied (`data/`, `tools/kafka`).
+Every number in the README and the report, and how it was measured. Large data is symlinked, not copied
+(`data/`, `tools/kafka`).
 
-## 1. Bugs fixed
+## 1. Robustness: the six failure scenarios (CPU, fake 0.2 s workers, 300 requests)
 
-| # | Bug | Symptom in the original runs | Fix | Proof |
-|---|---|---|---|---|
-| 1 | Python producers (librdkafka, CRC32 partitioner) and Spark (Java, murmur2) put the same request_id on **different partitions** | 210/300 studies had events on 2 partitions; when the orchestrator lagged (restart) it applied `DraftStored` before `DraftGenerated` → 9 studies stuck in GENERATED, 23 duplicate GPU drafts | `PRODUCER_CONF = {"partitioner": "murmur2_random"}` on every Python producer (`pipeline/common.py`) | accounting now fails if any study is split: 0 in every run; orchestrator_restart passes (0 stuck, 5 duplicate drafts) |
-| 2 | A retry that fails at the scan fetch sends `DraftFailed` without `DraftStarted`; the state machine ignored it in `RETRY_WAIT` | 5 studies stuck in RETRY_WAIT forever (scan_removed) | `events/statemachine.py` applies the current attempt's failure in RETRY_WAIT | new unit test fails on the old code, passes now; scan_removed passes |
-| 3 | MindLLM's `generate()` loops one item at a time, and with mixed prompt lengths a batch continues from **padding** (right-padded) | `--batch-size` never batched the GPU | `MindLLM.generate_batched`: one `lm.generate`, rows re-packed left-padded; workers batch per subject (the encoder takes one subject per pass) | at batch 1 identical to the original on 64/64 drafts |
-| 4 | A GPU worker took **12 min to start** (MindLLM builds 1.7 M instruction records to look up 64 k) | every restart / extra lane cost 12 min | `store/prompts.pkl` built once (`bench/build_prompts.py`); `Prompter` uses MindLLM's own `process_sample` + collator on it | 129/129 batches identical to MindLLM's dataset code; start 639 s → 0.1 s |
-| 5 | Lake writer did the two full-table MERGEs before writing reports, so completion waited ~10 s per batch | generated → stored 12–19 s | reports + `DraftStored` first, parsed events cached, per-batch timing printed | Spark-only ceiling: generated→stored p50 19.4 → 6.0 s, upload→stored 33.8 → 14.2 s, 89 → 109 reports/s |
-| 6 | `accounting.py` crashed when it read a Delta table mid-first-commit | seen only with a 1-second burst | treat a table that is not committed yet as empty | dry runs pass |
-
-The scan manifest's paths were also repointed to this copy (they pointed at the original repository's store).
-
-## 2. Robustness: the six failure scenarios (CPU, fake 0.2 s workers, 300 requests)
-
-| scenario | original | fixed |
-|---|---|---|
-| worker killed mid-stream | ✅ | ✅ |
-| worker crashes after publishing, before committing | ✅ | ✅ |
-| scan file removed for 15 s | ❌ 5 stuck | ✅ |
-| validator (Spark) restart | ✅ | ✅ |
-| orchestrator (Spark) restart | ❌ 9 stuck, 9 rejected, 23 wasted GPU drafts | ✅ 0 stuck, 0 rejected, 5 wasted |
-| forged / broken events injected | ✅ | ✅ |
+| scenario | recovered |
+|---|---|
+| worker killed mid-stream | ✅ |
+| worker crashes after publishing, before committing | ✅ |
+| scan file removed for 15 s | ✅ (0 stuck) |
+| validator (Spark) restart | ✅ |
+| orchestrator (Spark) restart | ✅ (0 stuck, 0 rejected, 5 wasted GPU drafts) |
+| forged / broken events injected | ✅ |
 
 Re-run after every pipeline change (`bench/run_cpu_validation.sbatch`). Run directories (logs, accounting, replay) in
-`bench/out/failure_tests/original/` and `bench/out/failure_tests/fixed/`.
+`bench/out/failure_tests/fixed/`.
 
-## 3. The model alone (one H100, `bench/out/h100/`)
+## 2. The model alone (one H100, `bench/out/h100/`)
 
 Batching (128 requests of subject 1, catalogue task mix):
 
@@ -70,7 +57,7 @@ go/no-go), own scan vs another scan, 95% CI of the difference:
   swapped: the model answers from the question.
 - **Subject 8 is an outlier**: caption CIDEr 0.09 (others 0.38–0.61), QA 32% (others 44–56%).
 
-## 4. The full pipeline with the real model
+## 3. The full pipeline with the real model
 
 One H100, one job (SLURM 25920697, 36 min): Kafka, the Spark validator, orchestrator and lake writer, the
 retry relay, and MindLLM workers all running together. Results in `bench/out/pipeline_h100_v2/`
@@ -92,7 +79,7 @@ Kafka at batch size 1: **1,550 / 1,550 drafts identical** to the model run on it
 | 16 × 2 | 33.5 | 28.2 | 43 s / 71 s |
 
 - The pipeline reaches the model-alone rate: b32 generates 43.0 drafts/s through Kafka against 53.4 for
-  the model alone (§3), and b16 31.3 against 41.5. The rates here include the first ~10 s before any
+  the model alone (§2), and b16 31.3 against 41.5. The rates here include the first ~10 s before any
   draft is made (validation, first poll).
 - **Two worker lanes on one GPU do not help** (16×2 ≈ 16×1): one batched lane already keeps the GPU busy.
   More throughput needs bigger batches or more GPUs, not more processes.
@@ -128,7 +115,7 @@ the next thing to speed up if latency matters more than throughput.
 **Capacity math for the proposal (Table 1).** Measured, one H100: ~40 reports/s sustained end to end at
 batch 32, i.e. ~140 k studies/hour. Medians stay ~20 s at up to the measured capacity.
 
-## 5. Two GPUs
+## 4. Two GPUs
 
 SLURM 25943891 (21 min, one node, 2 × H100), results in `bench/out/pipeline_h100_2gpu/`, GPU utilization
 per second in `bench/out/gpu_util_25943891.csv`. Workers are pinned one per GPU (`--gpus 2`,
@@ -159,11 +146,11 @@ Bursts: 1,000 / 5,000 / 10,000 requests stored at 41.4 / 86.1 / 93.3 reports/s, 
   1.5× of it was absorbed with a bounded queue, and the 10,000 burst drained at 93.3/s. Sustained
   ≈ 94 reports/s on two GPUs, 2.4× the one-GPU 39.4/s (which was batch 32).
 - At ~94/s the pipeline is within ~15% of the Spark/Delta ceiling measured with instant fake workers
-  (~110/s, §1 row 5). Generation ran at ~109 drafts/s during the 10,000 burst while storage ran at ~93:
+  (~110/s, `bench/out/spark_ceiling_v2/`). Generation ran at ~109 drafts/s during the 10,000 burst while storage ran at ~93:
   the lake writer is the next limit. Not measured beyond 2 GPUs (cluster limit: 2 GPUs per user).
 
 
-## 6. Generation memory experiments (one L40S, Shashwat Saket)
+## 5. Generation memory experiments (one L40S, Shashwat Saket)
 
 GPU memory was capped at 24 GiB in software to imitate a smaller card; all on an NVIDIA L40S, so the drafts/s
 are not comparable to the H100 numbers above. 1,536 requests (768 captions, 512 COCO-QA, 256 A-OKVQA), batch 32.
@@ -188,7 +175,7 @@ Every knob is **off by default** (`hpc/env.sh` lists them); the published runs a
 - The scan control holds with the quantized cache too: with another scan, CIDEr falls to 0.058 for fp and
   for `nested4:w16:g16` alike.
 
-## 7. Human review (Shashwat Saket)
+## 6. Human review (Shashwat Saket)
 
 A draft goes to **NEEDS_REVIEW** instead of the lake when it is empty or repetitive, when its scan was
 uploaded through the review app (no answer key), or when it falls in a random audit sample
