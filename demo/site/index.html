@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VoxelStream live demo</title>
-<meta name="claude:search" content="A demo of VoxelStream, a streaming fMRI-to-text pipeline built with Kafka, Spark and Delta Lake. Replay one recorded run message by message, or upload a scan and follow it through validation, GPU generation and human review.">
+<title>NeuroStream live demo</title>
+<meta name="claude:search" content="A demo of NeuroStream, a streaming fMRI-to-text pipeline built with Kafka, Spark and Delta Lake. Replay one recorded run message by message, or upload a scan and follow it through validation, GPU generation and human review.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
 <style>
@@ -117,11 +117,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </head>
 <body>
 <main>
-  <nav class="topnav" id="topnav" aria-label="Pages"><span class="brand"><i aria-hidden="true"></i>VoxelStream</span><span id="pagelinks" style="display:contents"></span><a href="#live" data-route="live">Queue pipeline</a></nav>
+  <nav class="topnav" id="topnav" aria-label="Pages"><span class="brand"><i aria-hidden="true"></i>NeuroStream</span><span id="pagelinks" style="display:contents"></span><a href="#live" data-route="live">Queue pipeline</a></nav>
   <div id="view-live">
   <header>
     <div>
-      <h1>VoxelStream, request by request</h1>
+      <h1>NeuroStream, request by request</h1>
       <p class="lede" id="lede">Loading the recorded run…</p>
     </div>
     <div class="ornament" role="toolbar" aria-label="Playback">
@@ -343,9 +343,9 @@ async function show() {
   for (const a of $("topnav").querySelectorAll("a[aria-current]")) a.setAttribute("aria-current", "page");
   const leaving = current !== (p ? p.route : "live");
   $("view-live").hidden = !!p; $("view-page").hidden = !p;
-  if (!p) { current = "live"; document.title = "VoxelStream live demo"; setTimeout(drawRoute, 50); if (leaving) scrollTo(0, 0); return; }
+  if (!p) { current = "live"; document.title = "NeuroStream live demo"; setTimeout(drawRoute, 50); if (leaving) scrollTo(0, 0); return; }
   if (playing) setPlaying(false);
-  current = p.route; document.title = `VoxelStream · ${p.nav}`;
+  current = p.route; document.title = `NeuroStream · ${p.nav}`;
   for (const el of $("view-page").children) el.hidden = el.dataset.page !== p.route;
   let el = mounted[p.route];
   if (!el) {

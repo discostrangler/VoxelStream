@@ -1,4 +1,4 @@
-"""VoxelStream review app: a small web server in front of the event-driven pipeline, for people.
+"""NeuroStream review app: a small web server in front of the event-driven pipeline, for people.
 
     New study     upload an fMRI scan (.npy or .csv, one subject's visual-cortex voxels) or pick a catalog trial;
                   it is sent to the `uploads` topic exactly like a hospital upload, then validated, generated,

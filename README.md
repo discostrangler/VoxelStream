@@ -355,7 +355,7 @@ sbatch bench/run_kvquant_gpu.sbatch      # KV cache needs HIQ_SERVE
 
 | | |
 |---|---|
-| Anushk Pandey | project plan, HPC runbook, dataset audit, official-evaluation go/no-go incl. METEOR/SPICE on the cluster, architecture, homelab and Mac deployment, final report |
+| Anushk Pandey | project plan, HPC runbook, dataset audit, official-evaluation go/no-go incl. METEOR/SPICE on the cluster, architecture |
 | Akshat Mishra | pipeline fixes, batched generation, real-model integration, benchmarks and results, final repository |
 | Dipesh Kumar | |
 | Shashwat Saket | streaming pipeline: Kafka/Spark event model, validator, orchestrator, workers, lake, failure tests, demo site; human review stage and review app; generation memory experiments (KV-cache quantization, encoder chunking, last-position logits) |

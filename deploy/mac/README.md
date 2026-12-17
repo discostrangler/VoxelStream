@@ -1,4 +1,4 @@
-# VoxelStream — Mac MPS worker (Apple Silicon, Anushk's MacBook Pro)
+# NeuroStream — Mac MPS worker (Apple Silicon, Anushk's MacBook Pro)
 
 The real MindLLM worker on Apple Silicon via **MPS**, joined over the tailnet to the homelab
 control plane (`deploy/homelab/`): same Kafka, same topics, same scan catalog. The homelab runs

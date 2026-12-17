@@ -1,4 +1,4 @@
-# VoxelStream — homelab deployment (CPU control plane, Docker)
+# NeuroStream — homelab deployment (CPU control plane, Docker)
 
 Runs the event-driven pipeline — Kafka (KRaft), the three Spark Structured Streaming jobs, the
 retry relay, the review app and the static site — entirely in Docker. The real MindLLM GPU worker
