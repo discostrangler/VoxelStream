@@ -351,15 +351,15 @@ sbatch bench/run_kvquant_gpu.sbatch      # KV cache needs HIQ_SERVE
   the accounting gate, not from one distributed transaction. A bug that breaks an assumption could still
   produce a duplicate, which the gate would report.
 
-## 8. Team
+## 8. Contributions
 
-| | |
-|---|---|
-| Anushk Pandey | project plan, HPC runbook, dataset audit, official-evaluation go/no-go incl. METEOR/SPICE on the cluster, architecture |
-| Akshat Mishra | pipeline fixes, batched generation, real-model integration, benchmarks and results, final repository |
-| Dipesh Kumar | |
-| Shashwat Saket | streaming pipeline: Kafka/Spark event model, validator, orchestrator, workers, lake, failure tests, demo site; human review stage and review app; generation memory experiments (KV-cache quantization, encoder chunking, last-position logits) |
-| Shashwat Roy | subject-aware GPU micro-batching for the event-driven worker (`feat/subject-aware-batching`) |
+| Member | Module | What they built (files) |
+|---|---|---|
+| Shashwat Saket | Event pipeline core | Event envelope and schemas, Spark validator, orchestrator and state machine, retry relay and dead-letter queue (`events/envelope.py`, `schemas/`, `events/validator.py`, `events/orchestrator.py`, `events/statemachine.py`, `events/retry_relay.py`) |
+| Akshat Mishra | Model integration | MindLLM generator, batched-generation patch, wiring the real model into the pipeline, multi-GPU scaling and model benchmarks (`pipeline/generator.py`, `patches/`, `bench/model_bench.py`, `bench/mgpu_gate.py`) |
+| Shashwat Roy | GPU workers | Worker service, subject-aware micro-batching, generation memory optimisations: KV-cache quantisation, encoder chunking, last-position logits (`events/worker.py`, `events/batch_window.py`, `pipeline/kvquant.py`, `bench/*_gpu.py`) |
+| Anushk Pandey | Data and infrastructure | Dataset audit and scan preparation, Kafka setup and upload producers, HPC environment and SLURM jobs, official evaluation, homelab and Apple-Silicon MPS deployment (`pipeline/prepare_scans.py`, `pipeline/uploads.py`, `pipeline/replay.py`, `kafka/`, `hpc/`, `deploy/homelab/`, `deploy/mac/`) |
+| Dipesh Kumar | Storage and monitoring | Delta lake writer, results sink, accounting, dashboard, failure-injection tests (`events/lake_writer.py`, `pipeline/results_sink.py`, `pipeline/accounting.py`, `pipeline/dashboard/`, `pipeline/failure_tests.py`) |
 
 Built on [MindLLM](https://github.com/Graph-and-Geometric-Learning/MindLLM) and the
 [Natural Scenes Dataset](https://naturalscenesdataset.org/).
