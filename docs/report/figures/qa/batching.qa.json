@@ -1,0 +1,52 @@
+{
+ "figure": "batching",
+ "size_mm": [
+  183.0,
+  56.0
+ ],
+ "smallest_font_pt": 6.2,
+ "font_floor_pt": 5.0,
+ "alignment": {
+  "tolerance_pt": 1.5,
+  "groups": [
+   {
+    "group": "row",
+    "panels": [
+     {
+      "x0": 39.382,
+      "x1": 172.58,
+      "y0": 33.913,
+      "y1": 142.28,
+      "w": 133.198,
+      "h": 108.367
+     },
+     {
+      "x0": 209.962,
+      "x1": 343.16,
+      "y0": 33.913,
+      "y1": 142.28,
+      "w": 133.198,
+      "h": 108.367
+     },
+     {
+      "x0": 380.542,
+      "x1": 513.74,
+      "y0": 33.913,
+      "y1": 142.28,
+      "w": 133.198,
+      "h": 108.367
+     }
+    ],
+    "width_exemption": null,
+    "issues": [],
+    "status": "PASS"
+   }
+  ],
+  "status": "PASS"
+ },
+ "text_audit": {
+  "status": "PASS",
+  "issues": []
+ },
+ "font_audit": "PASS"
+}

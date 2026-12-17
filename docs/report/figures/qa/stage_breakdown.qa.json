@@ -1,0 +1,44 @@
+{
+ "figure": "stage_breakdown",
+ "size_mm": [
+  183.0,
+  84.0
+ ],
+ "smallest_font_pt": 6.0,
+ "font_floor_pt": 5.0,
+ "alignment": {
+  "tolerance_pt": 1.5,
+  "groups": [
+   {
+    "group": "row",
+    "panels": [
+     {
+      "x0": 72.718,
+      "x1": 257.216,
+      "y0": 34.109,
+      "y1": 202.95,
+      "w": 184.497,
+      "h": 168.841
+     },
+     {
+      "x0": 325.316,
+      "x1": 509.813,
+      "y0": 34.109,
+      "y1": 202.95,
+      "w": 184.497,
+      "h": 168.841
+     }
+    ],
+    "width_exemption": null,
+    "issues": [],
+    "status": "PASS"
+   }
+  ],
+  "status": "PASS"
+ },
+ "text_audit": {
+  "status": "PASS",
+  "issues": []
+ },
+ "font_audit": "PASS"
+}

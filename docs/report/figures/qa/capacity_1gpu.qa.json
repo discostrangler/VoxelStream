@@ -1,0 +1,36 @@
+{
+ "figure": "capacity_1gpu",
+ "size_mm": [
+  183.0,
+  62.0
+ ],
+ "smallest_font_pt": 6.3,
+ "font_floor_pt": 5.0,
+ "alignment": {
+  "tolerance_pt": 1.5,
+  "groups": [
+   {
+    "group": "row",
+    "panels": [
+     {
+      "x0": 69.445,
+      "x1": 513.74,
+      "y0": 24.81,
+      "y1": 159.288,
+      "w": 444.295,
+      "h": 134.478
+     }
+    ],
+    "width_exemption": null,
+    "issues": [],
+    "status": "PASS"
+   }
+  ],
+  "status": "PASS"
+ },
+ "text_audit": {
+  "status": "PASS",
+  "issues": []
+ },
+ "font_audit": "PASS"
+}
