@@ -233,7 +233,7 @@ hpc/            cluster environment (hpc/env.sh) and official-evaluation jobs (h
 scripts/        offline model smoke test (20 trials x 4 tasks).
 envs/           the two conda environments.
 patches/        MindLLM patches: batched generation, memory knobs, MPS support.
-MindLLM/        upstream MindLLM (git submodule).
+MindLLM/        upstream MindLLM.
 ```
 
 ## 4. Running the service
