@@ -1,80 +1,111 @@
-# NeuroStream: streaming fMRI-to-text drafts with Kafka, Spark and MindLLM
+# VoxelStream: a streaming proof of concept for fMRI-to-text generation
 
-NeuroStream turns brain scans into text drafts as a streaming service. A study (one fMRI scan plus a
-request such as "describe what the subject saw" or "answer this question about it") is uploaded,
-checked, queued, sent to a GPU worker running **MindLLM** (an fMRI encoder in front of Vicuna-7B), and
-the draft is stored in **Delta Lake** for review. Every step is an event on **Kafka**; validation,
-orchestration and storage are **Spark Structured Streaming** jobs. Uploads are replayed from the
-**Natural Scenes Dataset** (NSD) test split: 21,118 single-trial scans from 8 subjects, 64,351 requests
-over 4 tasks.
+**Anushk Pandey, Akshat Mishra, Dipesh Kumar, Shashwat Saket, Shashwat Roy**
+NYU Big Data Final Project, Fall 2026
 
-NYU Big Data final project, fall 2026. Proposal: [`docs/FINAL_PROJECT_PROPOSAL.pdf`](docs/FINAL_PROJECT_PROPOSAL.pdf).
+**Report:** [`docs/report/main.pdf`](docs/report/main.pdf) ([Markdown version](docs/report/report.md)) ·
+**Slides:** [Presentation](https://docs.google.com/presentation/d/16INkdIsdDyIUNQEsfbAhvMyKlZxK4Z6u8zJyW9mR96I/edit?usp=sharing) ·
+**Proposal:** [`docs/FINAL_PROJECT_PROPOSAL.pdf`](docs/FINAL_PROJECT_PROPOSAL.pdf)
+
+VoxelStream is a research prototype that runs an fMRI-to-text model as a continuous, event-driven
+service. A study (one single-trial fMRI scan plus a task prompt such as "describe what the subject saw"
+or "answer this question about it") is uploaded, validated, queued, sent to a GPU worker running
+**MindLLM** (an fMRI encoder in front of Vicuna-7B), and the draft is stored in **Delta Lake** for
+review. Every step is an event on **Kafka**; validation, orchestration and storage are **Spark
+Structured Streaming** jobs. Every request ends as exactly one report, one dead letter, or one pending
+human review, and an accounting gate checks that after every run.
+
+It is a systems proof of concept, not a medical device: all experiments replay the **Natural Scenes
+Dataset** (NSD) test split (8 subjects, 21,118 single-trial scans, 64,351 servable requests over four
+tasks) on a cluster. There are no patients and no clinical workflow.
+
+The project was proposed as *NeuroStream*; code identifiers, conda environments and the repository URL
+keep that name.
 
 ### Headline results (real model, full pipeline, NVIDIA H100s)
 
 | | |
 |---|---|
-| Throughput through the whole pipeline | **~40 reports/s on one H100, ~95 on two** (≈ 340 k studies/hour); one GPU is 5× the unbatched pipeline |
+| Batching the model | **7.2 → 64.2 drafts/s** on one H100 (batch 1 → 64) |
+| Whole pipeline, one H100 | **6.5 → 32.8 reports/s** (unbatched → batch 32, burst of 2,000) |
+| Whole pipeline, two H100s | **~94 reports/s sustained**; the Delta lake writer (~110/s) is the next limit |
 | Latency, upload → stored report | median **~20 s** up to the measured capacity, p95 < 30 s |
-| Pipeline vs model alone | **1,550 / 1,550 drafts identical** (8 subjects × 4 tasks) |
-| Reliability | 12 / 12 benchmark steps and 6 / 6 failure scenarios pass: every request ends as exactly one report or one dead-letter |
-| Does the model read the scan? | yes for captions (CIDEr 0.43 vs 0.07 with another trial's scan) and QA (49% vs 30%); **no** for A-OKVQA |
+| Exactly one report per study | 21 benchmark runs, 83,696 drafts stored, **0 duplicate report rows** |
+| Pipeline vs model alone | **1,550 / 1,550 drafts identical** (8 subjects × 4 tasks, batch 1) |
+| Fault injection | **6 / 6 scenarios recovered**, every request accounted for |
+| Does the model read the scan? | yes for captions (CIDEr 0.43 vs 0.07 with another trial's scan) and COCO QA (49% vs 30%); **no** for A-OKVQA |
 
-![capacity](bench/out/pipeline_h100_v2/figures/2_capacity_by_config.png)
+![capacity on one GPU](docs/report/figures/capacity_1gpu.png)
 
 ---
 
 ## 1. Architecture
 
-![NeuroStream as-built architecture](docs/images/architecture.png)
+![VoxelStream architecture](docs/report/figures/fig1_system_architecture.png)
 
-Rendered above: [`docs/images/architecture.png`](docs/images/architecture.png) (SVG and PDF
-alongside; source: [`docs/plot_asbuilt_architecture.py`](docs/plot_asbuilt_architecture.py)).
+A replay producer publishes NSD trials as uploads. A Spark validator checks each one and emits domain
+events onto the `study.events` log. The orchestrator runs one state machine per study and sends
+generation jobs to GPU workers. A Spark lake writer materializes Delta read models and publishes
+`DraftStored`, which completes a study. A review app and the accounting gate sit on top of the read
+models. (Report §3; figure sources in [`docs/report/make_figures.py`](docs/report/make_figures.py).)
 
-- **One envelope for every event** (`events/envelope.py`): deterministic `event_id`, `request_id` as the
-  Kafka key (all events of a study share a partition, so they arrive in order), `causation_id` linking
-  each event to its cause, JSON Schemas in `schemas/`.
+- **One envelope for every event** (`events/envelope.py`): 17 event types, deterministic `event_id`,
+  `request_id` as the Kafka key (all events of a study share a partition, so they arrive in order),
+  `causation_id` linking each event to its cause, JSON Schemas in `schemas/`.
 - **The orchestrator owns the lifecycle.** A state machine (`events/statemachine.py`) runs per study in
-  Spark's `applyInPandasWithState`: UPLOADED → VALIDATED → QUEUED → GENERATING → GENERATED → COMPLETED,
-  with RETRY_WAIT and DEAD. Illegal or duplicate events are refused to the DLQ, not applied.
+  Spark's `applyInPandasWithState`: NEW → UPLOADED → QUEUED → GENERATING → GENERATED → COMPLETED, with
+  RETRY_WAIT (5 s / 30 s backoff, 3 attempts), NEEDS_REVIEW and DEAD. Illegal or duplicate events are
+  refused to the DLQ, not applied.
+- **Subject-aware batched inference.** MindLLM's encoder takes one subject per pass and its `generate()`
+  loops one item at a time; workers group jobs by subject and run one left-padded `lm.generate` per
+  batch.
 - **Workers are idempotent.** Before generating, a worker checks the compacted `study.state` topic and
-  skips studies that are already done; it commits its Kafka offset only after the draft is published.
+  skips studies that are already done; it commits its Kafka offset only after the outcome is published.
+  The worker reports outcomes; only the orchestrator decides retries.
 - **Exactly one report per study.** The lake writer MERGEs on `request_id`; a draft delivered twice
-  increments `n_deliveries` instead of adding a row. Writing the report publishes `DraftStored`, which
-  is what completes the study.
-- **Accounting is the pass/fail gate** (`events/accounting.py`): every request must end as a report or a
-  dead-letter, with no duplicates, no broken causation chains and no study split across partitions.
+  increments `n_deliveries` instead of adding a row.
+- **Human review.** Empty or repetitive drafts, a random audit sample, or a learned policy park a draft
+  in NEEDS_REVIEW. In the token-gated review app a reviewer approves, edits, rejects or requeues it; the
+  model's original text is kept as `model_draft`.
+- **Accounting is the pass/fail gate** (`events/accounting.py`): every request must end as a report, a
+  dead letter or a pending review, with no duplicates, no broken causation chains and no study split
+  across partitions.
+
+![study lifecycle](docs/report/figures/fig2_lifecycle.png)
 
 ### Deployment
 
-- **Homelab control plane** (`deploy/homelab/`): Kafka, the three Spark jobs, the retry relay, the review
-  app and the static site in Docker. It has no GPU and no worker: the Mac is the only consumer of
-  `draft.jobs`.
+![deployment](docs/report/figures/fig3_deployment.png)
+
+- **Homelab control plane** (`deploy/homelab/`): Kafka 4.1 (KRaft), the three Spark jobs, the retry
+  relay, the review app and the static site in Docker on a CPU-only Linux server.
 - **GPU worker** (`deploy/mac/`): the real MindLLM worker on Apple Silicon (MPS), joined to the same
   Kafka over the tailnet. It auto-starts at login and survives reboots.
 - **Local dry run** (`--profile demo worker-dry-run`): fake drafts on CPU, for plumbing tests only.
 
+The throughput numbers below were measured on the NYU Torch cluster, not on the Mac.
+
 ## 2. Results
 
-Everything below was measured on the NYU Torch cluster on NVIDIA H100 80GB GPUs (one, except §2.3), and is reproducible from
-the files in `bench/out/`. The full write-up, with every number and how it was obtained, is
-[`docs/RESULTS.md`](docs/RESULTS.md).
+Everything below was measured on NVIDIA H100 80GB GPUs (one, except §2.3) and is reproducible from the
+files in `bench/out/`. The full write-up is the [report](docs/report/main.pdf); every number and how it
+was obtained is in [`docs/RESULTS.md`](docs/RESULTS.md).
 
 ### 2.1 Batching the model
 
 MindLLM's own `generate()` loops one item at a time, and a padded batch would continue from padding. We
 added `generate_batched` (left-padded rows, one `lm.generate`) and per-subject batching (the fMRI
-encoder handles one subject per pass).
+encoder handles one subject per pass). 128 requests, subject 1:
 
 | batch | 1 | 2 | 4 | 8 | 16 | 32 | 64 |
 |---|---|---|---|---|---|---|---|
 | drafts/s | 7.2 | 10.4 | 16.6 | 26.4 | 41.5 | 53.4 | 64.2 |
-| GPU memory | 13.5 GiB | 13.7 | 14.0 | 14.6 | 15.9 | 18.4 | 23.5 |
+| GPU memory (GiB) | 13.5 | 13.7 | 14.0 | 14.6 | 15.9 | 18.4 | 23.5 |
+| identical to batch 1 | 100% | 95% | 95% | 93% | 91% | 92% | 94% |
 
-At batch 1 the drafts are identical to the original code (64/64). Larger batches agree on 91–95% of
-drafts; the rest differ through bf16 rounding with padding.
+The differences at larger batches come from bf16 rounding with padding.
 
-![batching](bench/out/pipeline_h100_v2/figures/1_batching_model_alone.png)
+![batching](docs/report/figures/batching.png)
 
 ### 2.2 The full pipeline (`bench/out/pipeline_h100_v2/`)
 
@@ -90,22 +121,23 @@ Kafka, the three Spark jobs, the retry relay and the GPU workers run together in
 
 (bursts of 2,000 requests; long latencies here are queueing behind the burst)
 
-- Two worker processes on one GPU do not help: one batched worker already keeps it busy.
-- Load sweep, 120 s at a constant rate: median 19.7 / 20.8 / 28.4 s at 0.5× / 1× / 1.5× capacity. At
-  1.5× the backlog grows for the whole run.
-- Bursts of 100 / 1,000 / 5,000 requests drain in 23 / 37 / 127 s (5,000 at 39.4 reports/s).
+- The 5× gain comes from the GPU batch, not from more workers: two lanes on one GPU add little.
+- Load sweep, 120 s at a constant rate: median 19.7 / 20.8 / 28.4 s and p95 27.5 / 29.7 / 37.0 s at
+  0.5× / 1× / 1.5× capacity. At 1.5× the backlog grows for the whole run.
+- Bursts of 100 / 1,000 / 5,000 requests drain at 4.3 / 27.2 / 39.4 reports/s, median latency
+  12.7 / 24.6 / 68.2 s.
 
-![load](bench/out/pipeline_h100_v2/figures/3_load_sweep.png)
+![load](docs/report/figures/load_sweep.png)
 
 Under load most of a request's time is the wait for a GPU; when the GPU keeps up, the largest part is
 storing the report (Delta micro-batches, 7–13 s median).
 
-![stages](bench/out/pipeline_h100_v2/figures/4_stage_breakdown.png)
+![stages](docs/report/figures/stage_breakdown.png)
 
 ### 2.3 Two GPUs (`bench/out/pipeline_h100_2gpu/`)
 
 One worker per GPU, both reading the same Kafka topic (it has 4 partitions, so up to 4 workers share it
-without changes). Bursts of 4,000 requests, same job for both GPU counts:
+without changes). Bursts of 4,000 requests:
 
 | config | drafts generated/s | reports stored/s | upload → stored p50 / p95 | GPU busy while generating |
 |---|---|---|---|---|
@@ -114,19 +146,21 @@ without changes). Bursts of 4,000 requests, same job for both GPU counts:
 | batch 64, 2 GPUs | 103.1 | 72.9 | 37 s / 55 s | 90% / 89% |
 
 - Generation scales 1.93× with the second GPU.
-- With 2 GPUs at batch 64, the pipeline **sustains ~94 reports/s**: a 10,000-request burst drained at
-  93.3/s, and a steady 109/s for 120 s was stored at 93.7/s, median 26 s from upload to report.
-- That is close to the most Spark/Delta stored with fake instant workers (~110 reports/s,
+- With 2 GPUs at batch 64 the pipeline **sustains ~94 reports/s**: a 10,000-request burst drained at
+  93.3/s, and a steady 109 requests/s for 120 s was stored at 93.7/s, median 25.9 s from upload to
+  report.
+- That is close to what Spark/Delta stores with instant fake workers (~110 reports/s,
   `bench/out/spark_ceiling_v2/`). The lake writer, not the GPUs, is the next limit: a third GPU would
   mostly add queueing in front of it. (Not measured: the cluster allows 2 GPUs per user.)
 
-![two GPUs](bench/out/pipeline_h100_2gpu/figures/2_capacity_by_config.png)
+![two GPUs](docs/report/figures/capacity_2gpu.png)
 
 ### 2.4 Reliability (`bench/out/failure_tests/`)
 
-Six fault scenarios, 300 requests each, with fake workers on CPU; each run must pass the accounting gate.
+Six fault scenarios, 300 requests each, with fake workers on CPU so the faults dominate; each run must
+pass the accounting gate.
 
-| scenario | original code | fixed |
+| scenario | original code | final |
 |---|---|---|
 | GPU worker killed mid-stream | ✅ | ✅ |
 | worker crashes after publishing, before committing | ✅ | ✅ |
@@ -137,29 +171,43 @@ Six fault scenarios, 300 requests each, with fake workers on CPU; each run must 
 
 ### 2.5 Quality, and whether the model uses the scan
 
-The control gives the model **another trial's scan** from the same subject with the same prompt. If the
-model reads the scan, quality should drop. 8 subjects × 4 tasks × 50 single-trial scans, 95% bootstrap
-CI on the paired difference:
+Up to 50 items per subject and task (350–400 per task). These are NSD benchmark metrics, not a measure
+of clinical accuracy. The control gives the model **another trial's scan** from the same subject with
+the same prompt: if the model reads the scan, quality should drop. 95% paired bootstrap CI:
 
 | task | metric | own scan | another scan | difference (95% CI) |
 |---|---|---|---|---|
 | COCO caption | CIDEr | 0.431 | 0.073 | +0.357 (+0.298, +0.418) |
 | COCO QA | accuracy | 49.2% | 30.2% | +19.0 pts (+14.0, +24.0) |
 | COCO caption of the *previous* image | CIDEr | 0.081 | 0.073 | +0.008 (−0.012, +0.028) |
-| A-OKVQA (multiple choice) | accuracy | 41.2% | 40.5% | +0.7 pts (−3.3, +4.5) |
+| A-OKVQA | accuracy | 41.2% | 40.5% | +0.7 pts (−3.3, +4.5) |
 
-All five COCO caption metrics (METEOR and SPICE scored with the setup from the team's official-evaluation
-go/no-go), own scan vs another scan, 95% CI of the difference:
+All five COCO caption metrics, own scan vs another scan, 95% CI of the difference:
 
 | caption task | BLEU-4 | ROUGE-L | METEOR | CIDEr | SPICE |
 |---|---|---|---|---|---|
 | this image | 0.083 vs 0.017 (+0.047, +0.085) | 0.429 vs 0.317 (+0.095, +0.130) | 0.172 vs 0.098 (+0.063, +0.085) | 0.431 vs 0.073 (+0.298, +0.418) | 0.090 vs 0.023 (+0.057, +0.078) |
 | previous image | 0.024 vs 0.023 (−0.009, +0.009) | 0.322 vs 0.325 (−0.011, +0.005) | 0.112 vs 0.113 (−0.006, +0.004) | 0.081 vs 0.073 (−0.012, +0.028) | 0.029 vs 0.029 (−0.005, +0.004) |
 
+The previous-image task is null, as expected: a single trial does not contain the previous image.
 A-OKVQA answers do not change for 68% of items when the scan is swapped: the model answers from the
-question. Subject 8 is weaker than the others on every task.
+question.
 
-![quality](bench/out/pipeline_h100_v2/figures/5_quality_wrong_study_control.png)
+![quality](docs/report/figures/quality_control.png)
+
+Subject 8 is an outlier: current-caption CIDEr 0.09 and COCO-QA 32%, against 0.38–0.61 and 44–56% for
+subjects 1–7. The benchmark does not identify a cause.
+
+![per subject](docs/report/figures/fig23_per_subject.png)
+
+![examples](docs/report/figures/fig25_examples.png)
+
+### 2.6 Memory experiments (L40S, 24 GiB cap)
+
+Encoder chunking (chunks of 8) and last-position-only logits cut peak memory without changing
+throughput or quality (34.0 and 34.3 drafts/s vs 33.7; caption CIDEr 0.427 vs 0.429). They are off by
+default and worth enabling on a smaller GPU. A 4-bit KV cache allowed larger batches but was 2–4×
+slower (16.1 vs 32.4 drafts/s at batch 64), so it is not used in the reported pipeline.
 
 ## 3. What we fixed in the original pipeline
 
@@ -196,7 +244,8 @@ bench/out/      the evidence behind every number above: summary.json + accountin
 demo/           presentation site (demo/site/) and the recorded run it renders (demo/recorded_run/).
 deploy/         homelab Docker control plane (deploy/homelab/) and the Mac MPS worker (deploy/mac/).
 kafka/          single-node KRaft broker: config, start/stop, topic creation.
-docs/           RESULTS.md, HPC_RUNBOOK.md, design plan, proposal, and docs/images/ (all diagrams).
+docs/report/    the final report (main.tex, main.pdf, report.md) and its figures (make_figures.py).
+docs/           RESULTS.md, HPC_RUNBOOK.md, design plan, proposal, and docs/images/ (diagrams).
 hpc/            cluster environment (hpc/env.sh) and official-evaluation jobs (hpc/jobs/).
 scripts/        offline model smoke test (20 trials x 4 tasks).
 envs/           the two conda environments.
@@ -290,23 +339,26 @@ sbatch bench/run_kvquant_gpu.sbatch      # KV cache needs HIQ_SERVE
 ## 7. Limitations
 
 - **Simulated arrivals.** Uploads are historical NSD trials replayed at controlled rates, not scanner
-  output.
+  output, so burst and load results are controlled experiments, not a deployment trace.
 - **Single trials.** Each request carries one scan, as a real stream would. MindLLM's published numbers
   average the ~3 repeats of each image (`group_by_coco: true` in its config), so our quality numbers
   are not directly comparable to the paper's.
-- **Two GPUs, one node.** Capacity is measured on one and two H100s in one node; more GPUs or several
-  nodes are not tested.
-- **Not a clinical system.** NSD subjects look at photos. The "hospital" framing is the scenario the
-  pipeline was designed for, not a claim about medical use.
+- **Two GPUs, one node.** Capacity is measured on one and two H100s in one node; more GPUs, several
+  nodes and network-attached storage are not tested.
+- **Research prototype, not a medical device.** NSD subjects look at photographs; there are no patients
+  and no clinical ground truth.
+- **No end-to-end transaction.** Exactly one report per study comes from idempotency at every step plus
+  the accounting gate, not from one distributed transaction. A bug that breaks an assumption could still
+  produce a duplicate, which the gate would report.
 
 ## 8. Team
 
 | | |
 |---|---|
-| Shashwat Saket | streaming pipeline: Kafka/Spark event model, validator, orchestrator, workers, lake, failure tests, demo site; human review stage and review app; generation memory experiments (KV-cache quantization, encoder chunking, last-position logits) |
-| Anushk Pandey | project plan, HPC runbook, dataset audit, official-evaluation go/no-go incl. METEOR/SPICE on the cluster, architecture |
+| Anushk Pandey | project plan, HPC runbook, dataset audit, official-evaluation go/no-go incl. METEOR/SPICE on the cluster, architecture, homelab and Mac deployment, final report |
 | Akshat Mishra | pipeline fixes, batched generation, real-model integration, benchmarks and results, final repository |
 | Dipesh Kumar | |
+| Shashwat Saket | streaming pipeline: Kafka/Spark event model, validator, orchestrator, workers, lake, failure tests, demo site; human review stage and review app; generation memory experiments (KV-cache quantization, encoder chunking, last-position logits) |
 | Shashwat Roy | subject-aware GPU micro-batching for the event-driven worker (`feat/subject-aware-batching`) |
 
 Built on [MindLLM](https://github.com/Graph-and-Geometric-Learning/MindLLM) and the

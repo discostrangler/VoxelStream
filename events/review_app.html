@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NeuroStream review</title>
+<title>VoxelStream review</title>
 <style>
 :root{
   --bg:#f6f7f6;--panel:#fff;--well:#eef1ef;--ink:#17201c;--ink2:#56625c;--line:#d9dfdb;
@@ -88,7 +88,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--w
 </head>
 <body>
 <header>
-  <b>NeuroStream review</b>
+  <b>VoxelStream review</b>
   <nav aria-label="Main">
     <a href="#new">New study</a>
     <a href="#queue">Review queue<span class="n" id="nq" hidden></span></a>
@@ -338,7 +338,7 @@ async function viewReport(id) {
   const ev = (t) => s.events.find((e) => e.type === t);
   const dec = [...s.reviews].reverse().find((x) => ["ReviewApproved", "ReviewEdited"].includes(x.type));
   $("#main").innerHTML = `<div class="row noprint" style="justify-content:space-between;max-width:780px;margin:0 auto 12px"><a href="#study/${id}">← Study</a>${MOCK ? "" : `<button class="primary" onclick="print()">Print or save as PDF</button>`}</div>
-  <article class="report"><h1>fMRI decoding report</h1><p class="muted" style="margin:0">NeuroStream · study ${esc(id)}</p>
+  <article class="report"><h1>fMRI decoding report</h1><p class="muted" style="margin:0">VoxelStream · study ${esc(id)}</p>
     <div class="warn">This is a research prototype. A language model (MindLLM) decoded the text from brain activity. It describes what the subject was probably seeing and is not a medical finding.</div>
     <dl class="kv" style="margin-top:16px"><dt>Subject</dt><dd>${r.subject}</dd><dt>Scan</dt><dd>${r.split === "upload" ? `Uploaded scan ${esc(r.sample)}${s.upload?.filename ? ` (${esc(s.upload.filename)})` : ""}, sha256 ${esc((s.upload?.sha256 || "").slice(0, 16))}…` : `Catalog trial ${esc(r.sample)} (${esc(r.split)})`}</dd>
       <dt>Requested</dt><dd>${esc(TASK[r.task] || r.task)}${s.question ? `: ${esc(s.question)}` : ""}</dd>${s.choices ? `<dt>Choices</dt><dd>${s.choices.map((c, k) => `${"ABCD"[k]}. ${esc(c)}`).join("; ")}</dd>` : ""}
